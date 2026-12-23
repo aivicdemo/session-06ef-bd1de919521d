@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>匠塾管理 - 保護者連絡・振替調整システム</title>
+
+<style>
+:root {
+  --primary: #3a4a5c;
+  --primary-hover: #2c3a4a;
+  --bg-main: #eef0f2;
+  --bg-card: #f8f9fa;
+  --bg-sidebar: #e2e5e9;
+  --border: #c4cad2;
+  --text: #1e2630;
+  --text-muted: #5c6672;
+  --top-bar-bg: #2c3440;
+  --top-bar-border: #1e242d;
+  --top-bar-text: #e6eaf0;
+  --font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --shadow-card: 0 1px 0 rgba(30, 38, 48, 0.08);
+  --border-width: 1px;
+  --control-height: 34px;
+  --space-unit: 8px;
+  --motion-duration: 120ms;
+  --surface-texture: linear-gradient(0deg, rgba(30, 38, 48, 0.025) 1px, transparent 1px);
+  --surface-texture-size: 100% 24px;
+  --surface-texture-position: 0 0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-family);
+  color: var(--text);
+  background-color: var(--bg-main);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-texture-size);
+  background-position: var(--surface-texture-position);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.shell { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 44px; padding: 0 16px;
+  background: var(--top-bar-bg); color: var(--top-bar-text);
+  border-bottom: var(--border-width) solid var(--top-bar-border);
+}
+.brand { font-weight: 700; letter-spacing: 0.02em; }
+.brand small { font-weight: 400; color: var(--top-bar-text); opacity: 0.75; margin-left: 8px; }
+.user-area { display: flex; align-items: center; gap: var(--space-unit); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 12px;
+}
+.user-area a { color: var(--top-bar-text); margin-left: 4px; }
+.body { display: grid; grid-template-columns: 200px 1fr; min-height: 0; }
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: var(--border-width) solid var(--border);
+  padding: 12px 0; overflow-y: auto;
+}
+.nav-title { font-size: 11px; color: var(--text-muted); padding: 4px 16px 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+.nav-item {
+  display: block; padding: 8px 16px; cursor: pointer;
+  color: var(--text); border-left: 2px solid transparent;
+  transition: background var(--motion-duration);
+}
+.nav-item:hover { background: rgba(30, 38, 48, 0.06); }
+.nav-item.aivic-active { border-left-color: var(--primary); background: var(--bg-card); font-weight: 600; }
+.content-area { overflow-y: auto; padding: 16px 20px; min-width: 0; }
+.page-title { font-size: 16px; font-weight: 700; margin: 0 0 2px; }
+.page-subtitle { color: var(--text-muted); font-size: 12px; margin: 0 0 12px; }
+.card {
+  background: var(--bg-card); border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 12px;
+}
+.btn {
+  height: var(--control-height); padding: 0 12px;
+  border: var(--border-width) solid var(--border); border-radius: var(--radius-control);
+  background: var(--bg-card); color: var(--text); cursor: pointer; font-family: inherit; font-size: 12px;
+}
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); }
+.tag {
+  display: inline-block; padding: 1px 6px; border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-control); font-size: 11px; color: var(--text-muted); background: var(--bg-card);
+}
+table { width: 100%; border-collapse: collapse; background: var(--bg-card); }
+th, td { text-align: left; padding: 6px 8px; border-bottom: var(--border-width) solid var(--border); font-size: 12px; }
+th { color: var(--text-muted); font-weight: 600; background: var(--bg-main); }
+@media (max-width: 760px) {
+  .body { grid-template-columns: 1fr; }
+  .sidebar { border-right: none; border-bottom: var(--border-width) solid var(--border); display: flex; gap: 4px; overflow-x: auto; padding: 6px; }
+  .nav-title { display: none; }
+  .nav-item { white-space: nowrap; border-left: none; border-bottom: 2px solid transparent; }
+  .nav-item.aivic-active { border-bottom-color: var(--primary); }
+}
+</style>
+<script>
+window.AIVIC_API_URL = "https://772uyvnqfxpzjoed4k3cnncqgu0zkwuc.lambda-url.us-east-1.on.aws/";
+window.AIVIC_APP_ID = "session-06ef6549-d1ed-4b78-80f6-c2251a799952";
+window.AIVIC_APPLICATION_NAME = "匠塾管理";
+window.AIVIC_SYSTEM_NAME = "保護者連絡・振替調整システム";
+window.AIVIC_TABLES = [{"tableName":"振替授業の依頼","purpose":"保護者からの欠席・振替希望を受け付けて振替授業を確定するまでの1件の依頼を記録する","columns":[{"name":"振替依頼ID","type":"uuid","required":true,"description":"振替授業の依頼を一意に識別するID"},{"name":"生徒ID","type":"uuid","required":true,"description":"欠席・振替の対象となる在籍生徒を指すID 参照先: 生徒"},{"name":"依頼した保護者ID","type":"uuid","required":true,"description":"欠席・振替の希望を伝えた保護者を指すID 参照先: 保護者"},{"name":"担当講師ID","type":"uuid","required":false,"description":"振替授業を担当する講師を指すID 参照先: 講師"},{"name":"希望振替日時","type":"timestamp","required":false,"description":"保護者が希望する振替授業の日時"},{"name":"連絡経路","type":"varchar(100)","required":true,"description":"欠席・振替の希望を受け付けた経路 LINE・電話・メモのいずれか"},{"name":"状態","type":"varchar(100)","required":true,"description":"振替授業の依頼の現在の状態 受付済み・一覧に集約済み・振替調整中・振替確定済み・対応保留のいずれか"},{"name":"備考","type":"text","required":false,"description":"振替調整に関する補足メモ"},{"name":"作成日時","type":"timestamp","required":true,"description":"この依頼を登録した日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"この依頼を最後に更新した日時"}]},{"tableName":"空き枠","purpose":"講師ごとの空いている日時枠を管理し、振替候補の照合と振替授業の確定可否判定に使う","columns":[{"name":"空き枠ID","type":"uuid","required":true,"description":"空き枠を一意に識別するID"},{"name":"講師ID","type":"uuid","required":true,"description":"この空き枠を持つ講師を指すID 参照先: 講師"},{"name":"開始日時","type":"timestamp","required":true,"description":"空き枠の開始日時"},{"name":"終了日時","type":"timestamp","required":true,"description":"空き枠の終了日時"},{"name":"利用可否","type":"boolean","required":true,"description":"この空き枠が振替授業に割り当て可能かどうか"},{"name":"振替授業ID","type":"uuid","required":false,"description":"この空き枠に割り当てられた振替授業を指すID 参照先: 振替授業の依頼"},{"name":"作成日時","type":"timestamp","required":true,"description":"空き枠を登録した日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"空き枠を最後に更新した日時"},{"name":"作成者","type":"uuid","required":true,"description":"空き枠を登録した人を指すID 参照先: 利用者プロフィール"}]},{"tableName":"振替候補","purpose":"欠席・振替希望に対して講師の空き枠と照らして組んだ振替候補日時を管理し、当日中に振替日時を確定できるか判定する","columns":[{"name":"振替候補ID","type":"uuid","required":true,"description":"振替候補を一意に識別するID"},{"name":"振替授業の依頼ID","type":"uuid","required":true,"description":"この振替候補が対応する欠席・振替の希望 参照先: 振替授業の依頼"},{"name":"講師ID","type":"uuid","required":true,"description":"候補の担当講師 参照先: 講師"},{"name":"空き枠ID","type":"uuid","required":true,"description":"照合に使った講師の空き枠 参照先: 空き枠"},{"name":"候補日時","type":"timestamp","required":true,"description":"振替候補の授業日時"},{"name":"確定可否","type":"boolean","required":true,"description":"当日中に振替日時として確定できるかの判定結果（候補に空きがあれば true）"},{"name":"選択済み","type":"boolean","required":true,"description":"塾長が振替日時として選んだ候補かどうか"},{"name":"作成日時","type":"timestamp","required":true,"description":"振替候補を組んだ日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"振替候補を最後に更新した日時"},{"name":"作成者ID","type":"uuid","required":true,"description":"振替候補を組んだ人 参照先: 利用者プロフィール"}]},{"tableName":"振替授業","purpose":"保護者からの欠席・振替希望を受けて確定した振替授業の日時と担当講師を記録し、講師の予定反映と保護者・講師への通知状況を管理する","columns":[{"name":"振替授業ID","type":"uuid","required":true,"description":"振替授業を一意に識別するID"},{"name":"振替授業の依頼ID","type":"uuid","required":true,"description":"この振替授業のもとになった欠席・振替の希望を指すID 参照先: 振替授業の依頼"},{"name":"生徒ID","type":"uuid","required":true,"description":"振替を受ける生徒を指すID 参照先: 生徒"},{"name":"担当講師ID","type":"uuid","required":true,"description":"振替授業を担当する講師を指すID 参照先: 講師"},{"name":"振替授業の日時","type":"timestamp","required":false,"description":"確定した振替授業の開始日時 未確定のときは空"},{"name":"欠席日","type":"timestamp","required":true,"description":"振替の対象となる欠席した授業の日時"},{"name":"講師の予定反映済みフラグ","type":"boolean","required":true,"description":"振替授業が担当講師の予定に反映済みかどうか"},{"name":"保護者への通知日時","type":"timestamp","required":false,"description":"振替授業の日時を保護者へ通知した日時 未通知のときは空"},{"name":"講師への通知日時","type":"timestamp","required":false,"description":"振替授業の内容を担当講師へ通知した日時 未通知のときは空"},{"name":"講師の確認済みフラグ","type":"boolean","required":true,"description":"担当講師が振替授業を前日までに確認したかどうか"},{"name":"備考","type":"text","required":false,"description":"振替授業に関する補足メモ"},{"name":"作成日時","type":"timestamp","required":true,"description":"この振替授業の記録を作成した日時"}]},{"tableName":"講師の予定","purpose":"講師の予定（空き枠・振替授業の反映先）を管理する。振替授業を担当講師の予定に反映し、反映済みか確認するために使う","columns":[{"name":"講師の予定ID","type":"uuid","required":true,"description":"講師の予定を一意に識別するID"},{"name":"講師ID","type":"uuid","required":true,"description":"予定の持ち主となる講師。参照先: 講師"},{"name":"予定開始日時","type":"timestamp","required":true,"description":"予定の開始日時"},{"name":"予定終了日時","type":"timestamp","required":true,"description":"予定の終了日時"},{"name":"予定の種別","type":"varchar(100)","required":true,"description":"空き枠・通常授業・振替授業などの予定の区分"},{"name":"振替授業ID","type":"uuid","required":false,"description":"この予定が振替授業として反映された場合の対応する振替授業。参照先: 振替授業"},{"name":"講師の確認日時","type":"timestamp","required":false,"description":"講師が振替授業を確認した日時"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードの作成日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコードの最終更新日時"},{"name":"作成者","type":"uuid","required":true,"description":"レコードを作成した利用者。参照先: 利用者プロフィール"}]},{"tableName":"前日の振替授業一覧","purpose":"前日の振替授業を講師へ通知し、講師の確認状況を塾長が一覧で確認できるようにする","columns":[{"name":"前日の振替授業一覧ID","type":"uuid","required":true,"description":"この一覧の行を一意に識別するID"},{"name":"振替授業ID","type":"uuid","required":true,"description":"対象の振替授業を指すID 参照先: 振替授業"},{"name":"担当講師ID","type":"uuid","required":true,"description":"前日の振替授業を担当する講師を指すID 参照先: 講師"},{"name":"作成日時","type":"timestamp","required":true,"description":"この行を作成した日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"この行を最後に更新した日時"},{"name":"作成者","type":"varchar(100)","required":true,"description":"この行を作成した利用者の名前 役割の名前から選ぶ"},{"name":"対象日","type":"timestamp","required":true,"description":"前日一覧が対象とする振替授業の実施日（日付）"},{"name":"一覧作成日時","type":"timestamp","required":true,"description":"前日の振替授業一覧を作成して講師へ自動通知した日時"},{"name":"講師の予定ID","type":"uuid","required":false,"description":"講師の予定を指す。参照先: 講師の予定"}]}];
+window.AIVIC_PRESET_SEED = {"振替授業の依頼":[{"振替依頼ID":"rec-001","生徒ID":"stu-014","依頼した保護者ID":"par-009","担当講師ID":"tch-003","希望振替日時":"2026-12-30T17:00:00","連絡経路":"電話","状態":"振替調整中","備考":"来週水曜の部活動と重なるため欠席の連絡。振替希望日時を聴取し、担当講師の空き確認中。","作成日時":"2026-12-23T10:15:00","更新日時":"2026-12-23T10:15:00"},{"振替依頼ID":"rec-001","生徒ID":"rec-014","依頼した保護者ID":"rec-027","担当講師ID":"rec-006","希望振替日時":"2026-12-27 16:00:00","連絡経路":"LINE","状態":"振替調整中","備考":"体験授業を欠席のため振替希望。平日夕方を希望。","作成日時":"2026-12-23 10:42:00","更新日時":"2026-12-23 10:42:00"},{"振替依頼ID":"rec-001","生徒ID":"rec-101","依頼した保護者ID":"rec-201","担当講師ID":"rec-301","希望振替日時":"2026-12-27T17:00:00","連絡経路":"メモ","状態":"振替調整中","備考":"中3・受験直前の追加授業を振替希望。","作成日時":"2026-12-22T19:30:00","更新日時":"2026-12-23T09:10:00"},{"振替依頼ID":"rec-001","生徒ID":"rec-101","依頼した保護者ID":"rec-201","担当講師ID":"rec-301","希望振替日時":"2026-12-26T16:00:00","連絡経路":"LINE","状態":"振替調整中","備考":"小6の欠席分を12/26に振替。講師の空きを確認済み。","作成日時":"2026-12-22T19:30:00","更新日時":"2026-12-23T10:15:00"},{"振替依頼ID":"rec-001","生徒ID":"rec-001","依頼した保護者ID":"rec-001","担当講師ID":"rec-001","希望振替日時":"2026-12-27 17:00:00","連絡経路":"電話","状態":"振替調整中","備考":"家族旅行による欠席の連絡。講師の日程が合わず調整中。","作成日時":"2026-12-22 19:30:00","更新日時":"2026-12-23 10:15:00"},{"振替依頼ID":"rec-001","生徒ID":"rec-001","依頼した保護者ID":"rec-001","担当講師ID":"rec-001","希望振替日時":"2026-12-26T16:00:00","連絡経路":"LINE","状態":"振替調整中","備考":"風邪欠席の振替希望。体験案内送付後、フォロー中。","作成日時":"2026-12-21T10:30:00","更新日時":"2026-12-23T09:15:00"},{"振替依頼ID":"rec-001","生徒ID":"rec-001","依頼した保護者ID":"rec-001","担当講師ID":"rec-001","希望振替日時":"2026-12-26 17:00:00","連絡経路":"LINE","状態":"振替調整中","備考":"部活大会で欠席。講師と日程調整中、結果未確定。","作成日時":"2026-12-22 19:30:00","更新日時":"2026-12-23 10:15:00"},{"振替依頼ID":"rec-001","生徒ID":"stu-014","依頼した保護者ID":"par-009","担当講師ID":"tch-003","希望振替日時":"2026-12-27 16:00:00","連絡経路":"電話","状態":"振替調整中","備考":"通院による欠席。振替実施後に授業メモを送付済み。","作成日時":"2026-12-21 10:30:00","更新日時":"2026-12-23 09:15:00"}],"空き枠":[{"空き枠ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-27T16:00:00","終了日時(timestamp)":"2026-12-27T17:00:00","利用可否(boolean)":false,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-002","講師ID(uuid)":"rec-301","開始日時(timestamp)":"2026-12-27T16:00:00","終了日時(timestamp)":"2026-12-27T18:00:00","利用可否(boolean)":true,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-23T09:30:00","更新日時(timestamp)":"2026-12-23T09:30:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-003","講師ID(uuid)":"rec-301","開始日時(timestamp)":"2026-12-26 16:00:00","終了日時(timestamp)":"2026-12-26 17:30:00","利用可否(boolean)":false,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-23 10:15:00","更新日時(timestamp)":"2026-12-23 10:15:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-004","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-27T16:00:00","終了日時(timestamp)":"2026-12-27T17:30:00","利用可否(boolean)":true,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-23T10:20:00","更新日時(timestamp)":"2026-12-23T10:45:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-005","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-26 16:00:00","終了日時(timestamp)":"2026-12-26 17:30:00","利用可否(boolean)":true,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-23 09:20:00","更新日時(timestamp)":"2026-12-23 10:42:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-006","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-26T16:00:00","終了日時(timestamp)":"2026-12-26T17:30:00","利用可否(boolean)":true,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-23T10:15:00","更新日時(timestamp)":"2026-12-23T10:15:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-007","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-26 16:00:00","終了日時(timestamp)":"2026-12-26 17:30:00","利用可否(boolean)":true,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-21 10:30:00","更新日時(timestamp)":"2026-12-23 09:15:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-008","講師ID(uuid)":"rec-004","開始日時(timestamp)":"2026-12-27 16:00:00","終了日時(timestamp)":"2026-12-27 18:00:00","利用可否(boolean)":true,"振替授業ID(uuid)":null,"作成日時(timestamp)":"2026-12-23 09:40:00","更新日時(timestamp)":"2026-12-23 09:40:00","作成者(uuid)":"rec-002"},{"空き枠ID(uuid)":"rec-009","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-22 16:00:00","終了日時(timestamp)":"2026-12-22 17:30:00","利用可否(boolean)":false,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-19 09:20:00","更新日時(timestamp)":"2026-12-23 10:15:00","作成者(uuid)":"rec-001"},{"空き枠ID(uuid)":"rec-010","講師ID(uuid)":"rec-006","開始日時(timestamp)":"2026-12-27 16:00:00","終了日時(timestamp)":"2026-12-27 17:30:00","利用可否(boolean)":false,"振替授業ID(uuid)":"rec-001","作成日時(timestamp)":"2026-12-22 18:40:00","更新日時(timestamp)":"2026-12-23 10:20:00","作成者(uuid)":"rec-001","備考":"講師の私用により不在。振替希望と重なるため利用不可。対応保留"}],"振替候補":[{"振替候補ID(uuid)":"rec-001","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-301","空き枠ID(uuid)":"rec-002","候補日時(timestamp)":"2026-12-27T16:00:00","確定可否(boolean)":true,"選択済み(boolean)":true,"作成日時(timestamp)":"2026-12-23T09:30:00","更新日時(timestamp)":"2026-12-23T10:15:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-002","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","空き枠ID(uuid)":"rec-001","候補日時(timestamp)":"2026-12-27T16:00:00","確定可否(boolean)":false,"選択済み(boolean)":false,"作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-003","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","空き枠ID(uuid)":"rec-001","候補日時(timestamp)":"2026-12-27T16:00:00","確定可否(boolean)":false,"選択済み(boolean)":false,"作成日時(timestamp)":"2026-12-23T10:20:00","更新日時(timestamp)":"2026-12-23T10:15:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-004","振替授業の依頼ID(uuid)":"rec-101","講師ID(uuid)":"rec-301","空き枠ID(uuid)":"rec-002","候補日時(timestamp)":"2026-12-27T16:00:00","確定可否(boolean)":true,"選択済み(boolean)":false,"作成日時(timestamp)":"2026-12-23T09:30:00","更新日時(timestamp)":"2026-12-23T09:30:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-005","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-003","空き枠ID(uuid)":"rec-001","候補日時(timestamp)":"2026-12-19T16:00:00","確定可否(boolean)":true,"選択済み(boolean)":true,"作成日時(timestamp)":"2026-12-17T10:30:00","更新日時(timestamp)":"2026-12-18T09:15:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-006","振替授業の依頼ID(uuid)":"rec-014","講師ID(uuid)":"rec-006","空き枠ID(uuid)":"rec-001","候補日時(timestamp)":"2026-12-27T16:00:00","確定可否(boolean)":true,"選択済み(boolean)":false,"作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-007","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-001","空き枠ID(uuid)":"rec-001","候補日時(timestamp)":"2026-12-26T16:00:00","確定可否(boolean)":true,"選択済み(boolean)":true,"作成日時(timestamp)":"2026-12-21T10:30:00","更新日時(timestamp)":"2026-12-23T09:15:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-008","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-301","空き枠ID(uuid)":"rec-002","候補日時(timestamp)":"2026-12-26T16:00:00","確定可否(boolean)":true,"選択済み(boolean)":true,"作成日時(timestamp)":"2026-12-22T19:30:00","更新日時(timestamp)":"2026-12-23T10:15:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-009","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-301","空き枠ID(uuid)":"rec-002","候補日時(timestamp)":"2026-12-30T17:00:00","確定可否(boolean)":false,"選択済み(boolean)":false,"作成日時(timestamp)":"2026-12-23T10:15:00","更新日時(timestamp)":"2026-12-23T10:15:00","作成者ID(uuid)":"rec-001"},{"振替候補ID(uuid)":"rec-010","振替授業の依頼ID(uuid)":"rec-001","講師ID(uuid)":"rec-301","空き枠ID(uuid)":"rec-002","候補日時(timestamp)":"2026-12-27T16:00:00","確定可否(boolean)":false,"選択済み(boolean)":false,"作成日時(timestamp)":"2026-12-23T09:30:00","更新日時(timestamp)":"2026-12-23T10:20:00","作成者ID(uuid)":"rec-001"}],"振替授業":[{"振替授業ID":"rec-001","振替授業の依頼ID":"rec-001","生徒ID":"rec-101","担当講師ID":"rec-301","振替授業の日時":"2026-12-26T16:00:00","欠席日":"2026-12-19T16:00:00","講師の予定反映済みフラグ":true,"保護者への通知日時":"2026-12-23T10:20:00","講師への通知日時":"2026-12-23T10:25:00","講師の確認済みフラグ":false,"備考":"小6・風邪欠席分を12/26に振替。講師予定反映済み、保護者・講師へ通知済み。","作成日時":"2026-12-23T10:15:00"},{"振替授業ID":"rec-001","振替授業の依頼ID":"rec-001","生徒ID":"rec-101","担当講師ID":"rec-301","振替授業の日時":"2026-12-27T17:00:00","欠席日":"2026-12-23T17:00:00","講師の予定反映済みフラグ":false,"保護者への通知日時":null,"講師への通知日時":null,"講師の確認済みフラグ":false,"備考":"中3受験直前の追加授業を振替希望。一覧に集約済みで講師確認前。","作成日時":"2026-12-23T09:10:00"},{"振替授業ID":"rec-001","振替授業の依頼ID":"rec-001","生徒ID":"rec-001","担当講師ID":"rec-001","振替授業の日時":"","欠席日":"2026-12-20T16:00:00","講師の予定反映済みフラグ":false,"保護者への通知日時":"","講師への通知日時":"2026-12-23T10:15:00","講師の確認済みフラグ":false,"備考":"家族旅行による欠席。振替希望は12/27夕方。講師の日程が合わず調整保留中。","作成日時":"2026-12-22T19:30:00"},{"振替授業ID":"rec-001","振替授業の依頼ID":"rec-001","生徒ID":"rec-101","担当講師ID":"rec-301","振替授業の日時":"","欠席日":"2026-12-16 17:00:00","講師の予定反映済みフラグ":false,"保護者への通知日時":"","講師への通知日時":"","講師の確認済みフラグ":false,"備考":"部活大会による欠席の振替。12/26に調整中、日時未確定。","作成日時":"2026-12-23 10:20:00"},{"振替授業ID(uuid)":"rec-001","振替授業の依頼ID(uuid)":"rec-001","生徒ID(uuid)":"rec-014","担当講師ID(uuid)":"rec-006","振替授業の日時(timestamp)":"","欠席日(timestamp)":"2026-12-20 16:00:00","講師の予定反映済みフラグ(boolean)":false,"保護者への通知日時(timestamp)":"","講師への通知日時(timestamp)":"","講師の確認済みフラグ(boolean)":false,"備考(text)":"体験授業欠席の振替希望。平日夕方希望。受付済み、講師未通知。","作成日時(timestamp)":"2026-12-23 10:42:00"},{"振替授業ID":"rec-001","振替授業の依頼ID":"rec-001","生徒ID":"rec-014","担当講師ID":"rec-006","振替授業の日時":"2026-12-27 16:00:00","欠席日":"2026-12-20 16:00:00","講師の予定反映済みフラグ":true,"保護者への通知日時":"2026-12-23 11:20:00","講師への通知日時":"2026-12-23 11:25:00","講師の確認済みフラグ":true,"備考":"通院による欠席。12/27に振替実施、授業後メモ送付済み。","作成日時":"2026-12-23 11:00:00"},{"振替授業ID":"rec-001","振替授業の依頼ID":"rec-001","生徒ID":"rec-001","担当講師ID":"rec-001","振替授業の日時":"2026-12-26 16:00:00","欠席日":"2026-12-19 16:00:00","講師の予定反映済みフラグ":true,"保護者への通知日時":"2026-12-23 09:15:00","講師への通知日時":"2026-12-23 09:20:00","講師の確認済みフラグ":false,"備考":"風邪欠席の振替。体験後フォロー中。","作成日時":"2026-12-21 10:30:00"},{"振替授業ID(uuid)":"rec-001","振替授業の依頼ID(uuid)":"rec-001","生徒ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-001","振替授業の日時(timestamp)":"","欠席日(timestamp)":"2026-12-23T16:00:00","講師の予定反映済みフラグ(boolean)":false,"保護者への通知日時(timestamp)":"","講師への通知日時(timestamp)":"","講師の確認済みフラグ(boolean)":false,"備考(text)":"部活動と重なる欠席。担当講師の空き確認中。","作成日時(timestamp)":"2026-12-23T10:15:00"}],"講師の予定":[{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","予定開始日時(timestamp)":"2026-12-27T16:00:00","予定終了日時(timestamp)":"2026-12-27T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":"2026-12-23T10:42:00","作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","予定開始日時(timestamp)":"2026-12-27T16:00:00","予定終了日時(timestamp)":"2026-12-27T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":null,"作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-301","講師ID(uuid)":"rec-301","予定開始日時(timestamp)":"2026-12-27T17:00:00","予定終了日時(timestamp)":"2026-12-27T18:30:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":null,"作成日時(timestamp)":"2026-12-23T09:10:00","更新日時(timestamp)":"2026-12-23T09:10:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-301","予定開始日時(timestamp)":"2026-12-26T16:00:00","予定終了日時(timestamp)":"2026-12-26T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":"2026-12-23T10:15:00","作成日時(timestamp)":"2026-12-23T10:15:00","更新日時(timestamp)":"2026-12-23T10:15:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","予定開始日時(timestamp)":"2026-12-27T16:00:00","予定終了日時(timestamp)":"2026-12-27T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":null,"作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-001","予定開始日時(timestamp)":"2026-12-26T16:00:00","予定終了日時(timestamp)":"2026-12-26T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":"2026-12-23T09:15:00","作成日時(timestamp)":"2026-12-21T10:30:00","更新日時(timestamp)":"2026-12-23T09:15:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","予定開始日時(timestamp)":"2026-12-27T16:00:00","予定終了日時(timestamp)":"2026-12-27T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":"2026-12-23T10:30:00","作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","予定開始日時(timestamp)":"2026-12-27T16:00:00","予定終了日時(timestamp)":"2026-12-27T17:00:00","予定の種別(varchar(100))":"振替授業","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":"2026-12-23T10:42:00","作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"},{"講師の予定ID(uuid)":"rec-001","講師ID(uuid)":"rec-006","予定開始日時(timestamp)":"2026-12-27T16:00:00","予定終了日時(timestamp)":"2026-12-27T17:00:00","予定の種別(varchar(100))":"空き枠","振替授業ID(uuid)":"rec-001","講師の確認日時(timestamp)":null,"作成日時(timestamp)":"2026-12-23T10:42:00","更新日時(timestamp)":"2026-12-23T10:42:00","作成者(uuid)":"rec-001"}],"前日の振替授業一覧":[{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-22T19:30:00","更新日時(timestamp)":"2026-12-23T09:10:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-27T16:00:00","一覧作成日時(timestamp)":"2026-12-23T09:10:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-301","作成日時(timestamp)":"2026-12-22 19:30:00","更新日時(timestamp)":"2026-12-23 10:15:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-27 17:00:00","一覧作成日時(timestamp)":"2026-12-23 10:20:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-23 11:20:00","更新日時(timestamp)":"2026-12-23 11:20:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-26 16:00:00","一覧作成日時(timestamp)":"2026-12-23 11:20:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-23 10:42:00","更新日時(timestamp)":"2026-12-23 10:42:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-27 16:00:00","一覧作成日時(timestamp)":"2026-12-23 10:42:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-22T18:40:00","更新日時(timestamp)":"2026-12-23T09:20:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-26T16:00:00","一覧作成日時(timestamp)":"2026-12-22T18:45:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-22 19:30:00","更新日時(timestamp)":"2026-12-23 10:15:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-26 17:00:00","一覧作成日時(timestamp)":"2026-12-25 09:00:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-22 18:40:00","更新日時(timestamp)":"2026-12-23 09:15:00","作成者(varchar(100))":"田中太郎","対象日(timestamp)":"2026-12-23 16:00:00","一覧作成日時(timestamp)":"2026-12-22 18:45:00","講師の予定ID(uuid)":"rec-001"},{"前日の振替授業一覧ID(uuid)":"rec-001","振替授業ID(uuid)":"rec-001","担当講師ID(uuid)":"rec-006","作成日時(timestamp)":"2026-12-23 10:42:00","更新日時(timestamp)":"2026-12-23 10:42:00","作成者(varchar(100))":"田中","対象日(timestamp)":"2026-12-27 16:00:00","一覧作成日時(timestamp)":"2026-12-23 10:42:00","講師の予定ID(uuid)":"rec-001"}]};
+window.AIVIC_PAGE_SCREEN_ID = "scr-1798004074667";
+window.AIVIC_PAGE_INIT_JS = "function(container, apiUrl, tables) {\n  const schedules = window.aivicApi ? window.aivicApi.list(4) : [];\n  const absenceLinks = container.querySelectorAll('#absences-table .action-link');\n  const confirmBtns = container.querySelectorAll('#absences-table button');\n  const resendBtns = container.querySelectorAll('#prev-day-table button');\n  \n  absenceLinks.forEach(link => {\n    link.addEventListener('click', function(e) {\n      e.preventDefault();\n      alert('前回の様子・保護者への伝達内容を表示するパネルを開く');\n    });\n  });\n  \n  confirmBtns.forEach(btn => {\n    btn.addEventListener('click', function(e) {\n      e.preventDefault();\n      const row = this.closest('tr');\n      const statusCell = row.cells[2];\n      if (!statusCell.textContent.includes('確認')) {\n        statusCell.textContent = statusCell.textContent + ' (確認済み)';\n      }\n      this.disabled = true;\n      this.textContent = '確認済み';\n    });\n  });\n  \n  resendBtns.forEach(btn => {\n    btn.addEventListener('click', function(e) {\n      e.preventDefault();\n      const row = this.closest('tr');\n      const statusCell = row.cells[2];\n      statusCell.innerHTML = '<span class=\"status-label confirmed\">確認済み</span>';\n      this.disabled = true;\n      this.textContent = '再通知済み';\n    });\n  });\n}";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav data-aivic-system-switcher style="position:sticky;top:0;z-index:2147483000;display:flex;align-items:center;overflow-x:auto;background:var(--top-bar-bg);color:var(--top-bar-text);border-bottom:1px solid var(--top-bar-border,var(--border));padding:0 12px;height:40px;flex-shrink:0;"><span data-aivic-app-name style="padding:6px 14px;font-size:13px;font-weight:700;letter-spacing:0.02em;color:var(--top-bar-text);white-space:nowrap;">匠塾管理</span><a href="./scr-1798004219179.html" data-aivic-nav-system="itg-2" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:0.72;border-bottom:2px solid transparent;font-weight:400;">体験授業・入塾フォローシステム</a><a href="./scr-1798004686139-zl11.html" data-aivic-nav-system="itg-3" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:0.72;border-bottom:2px solid transparent;font-weight:400;">月謝管理・事務確認システム</a><a href="./scr-1798004852097.html" data-aivic-nav-system="itg-4" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:0.72;border-bottom:2px solid transparent;font-weight:400;">講師・保護者向け授業記録共有システム</a><a href="./scr-1798004063096.html" data-aivic-nav-system="itg-1" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:1;border-bottom:2px solid currentColor;font-weight:600;">保護者連絡・振替調整システム</a></nav>
+<div class="shell">
+  <header class="top-bar" data-aivic-shell-pattern="sidebar" data-aivic-nav-position="left" data-aivic-density="simple">
+    <div class="brand">匠塾管理<small>保護者連絡・振替調整システム</small></div>
+    <div class="user-area">
+      <span class="avatar">U</span>
+      <span>ユーザー</span>
+      <a href="./login.html">ログアウト</a>
+    </div>
+  </header>
+  <div class="body">
+    <aside class="sidebar">
+      <div class="nav-title">業務メニュー</div>
+      <a class="nav-item" data-aivic-nav="scr-1798004085963" href="./scr-1798004085963.html">未対応一覧</a>
+      <a class="nav-item" data-aivic-nav="scr-1798004063096" href="./scr-1798004063096.html">欠席・振替希望一覧</a>
+      <a class="nav-item" data-aivic-nav="scr-1798004074667" href="./scr-1798004074667.html">講師の予定・振替確認</a>
+    </aside>
+    <main class="content-area">
+      <div data-aivic-panel="scr-1798004085963" style="display:none"></div>
+      <div data-aivic-panel="scr-1798004063096" style="display:none"></div>
+      <div data-aivic-panel="scr-1798004074667" style="display:block">
+  <style>
+    [data-aivic-panel="scr-1798004074667"] {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .header {
+      padding: calc(var(--space-unit) * 2);
+      border-bottom: var(--border-width) solid var(--border);
+      background: var(--bg-card);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      padding: calc(var(--space-unit) * 2);
+      gap: calc(var(--space-unit) * 2);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .section {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .section-header {
+      padding: calc(var(--space-unit) * 1.5);
+      background: var(--bg-sidebar);
+      border-bottom: var(--border-width) solid var(--border);
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .section-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .table-wrapper {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table thead {
+      position: sticky;
+      top: 0;
+      background: var(--bg-main);
+      border-bottom: var(--border-width) solid var(--border);
+      z-index: 1;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table th {
+      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 1.5);
+      text-align: left;
+      font-weight: 500;
+      color: var(--text);
+      border-right: var(--border-width) solid var(--border);
+      white-space: nowrap;
+      background-image: var(--surface-texture);
+      background-size: var(--surface-texture-size);
+      background-position: var(--surface-texture-position);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table th:last-child {
+      border-right: none;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table tbody tr {
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table tbody tr.unconfirmed {
+      background-color: rgba(92, 102, 114, 0.05);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table td {
+      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 1.5);
+      border-right: var(--border-width) solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] table td:last-child {
+      border-right: none;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label {
+      display: inline-block;
+      padding: 2px 6px;
+      border: var(--border-width) solid var(--border);
+      background: var(--bg-main);
+      border-radius: var(--radius-control);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label.confirmed {
+      border-color: #3a4a5c;
+      background: rgba(58, 74, 92, 0.15);
+      color: #3a4a5c;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label.unconfirmed {
+      border-color: #5c6672;
+      background: rgba(92, 102, 114, 0.1);
+      color: #5c6672;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label.sent {
+      border-color: #3a4a5c;
+      color: #3a4a5c;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label.sent-failed {
+      border-color: #5c6672;
+      color: #5c6672;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label.reflected {
+      border-color: #3a4a5c;
+      background: rgba(58, 74, 92, 0.15);
+      color: #3a4a5c;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .status-label.not-reflected {
+      border-color: #5c6672;
+      color: #5c6672;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .absence-row {
+      background-color: rgba(92, 102, 114, 0.08);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .action-link {
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      border-bottom: 1px dotted var(--primary);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .action-link:hover {
+      color: var(--primary-hover);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] button {
+      padding: calc(var(--space-unit) * 0.75) calc(var(--space-unit) * 1.5);
+      height: auto;
+      min-height: 28px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-control);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--motion-duration);
+      font-family: var(--font-family);
+      white-space: nowrap;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .empty-message {
+      padding: calc(var(--space-unit) * 4);
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .split-container {
+      display: flex;
+      gap: calc(var(--space-unit) * 2);
+      flex: 1;
+      min-height: 0;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .split-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    [data-aivic-panel="scr-1798004074667"] .split-right {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (max-width: 1400px) {
+      [data-aivic-panel="scr-1798004074667"] .split-container {
+        flex-direction: column;
+      }
+    }
+  </style>
+
+  <div class="header">
+    <h1>講師の予定・振替確認</h1>
+  </div>
+
+  <div class="content">
+    <div class="section">
+      <div class="section-header">当日の欠席・振替変動</div>
+      <div class="section-body">
+        <div class="table-wrapper">
+          <table id="absences-table">
+            <thead>
+              <tr>
+                <th style="width: 15%;">生徒名</th>
+                <th style="width: 15%;">通常予定</th>
+                <th style="width: 20%;">欠席/振替</th>
+                <th style="width: 20%;">前回の様子</th>
+                <th style="width: 15%;">保護者への伝達</th>
+                <th style="width: 15%;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="absences-tbody">
+              <tr class="absence-row" data-id="abs-001">
+                <td>太郎</td>
+                <td>14:00-15:00</td>
+                <td>欠席予定</td>
+                <td><a class="action-link">参照</a></td>
+                <td>連絡済み</td>
+                <td><button>確認済みにする</button></td>
+              </tr>
+              <tr class="absence-row" data-id="abs-002">
+                <td>花子</td>
+                <td>15:00-16:00</td>
+                <td>振替授業に変更</td>
+                <td><a class="action-link">参照</a></td>
+                <td>-</td>
+                <td><button>確認済みにする</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-container">
+      <div class="split-left">
+        <div class="section">
+          <div class="section-header">翌日の予定</div>
+          <div class="section-body">
+            <div class="table-wrapper">
+              <table id="next-day-table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">時刻</th>
+                    <th style="width: 30%;">生徒名</th>
+                    <th style="width: 25%;">授業種別</th>
+                    <th style="width: 25%;">反映状態</th>
+                  </tr>
+                </thead>
+                <tbody id="next-day-tbody">
+                  <tr data-id="next-001">
+                    <td>10:00-11:00</td>
+                    <td>太郎</td>
+                    <td>通常授業</td>
+                    <td>-</td>
+                  </tr>
+                  <tr data-id="next-002">
+                    <td>14:00-15:00</td>
+                    <td>花子</td>
+                    <td>振替授業</td>
+                    <td><span class="status-label reflected">反映済み</span></td>
+                  </tr>
+                  <tr data-id="next-003">
+                    <td>15:00-16:00</td>
+                    <td>次郎</td>
+                    <td>通常授業</td>
+                    <td>-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-right">
+        <div class="section">
+          <div class="section-header">前日振替授業 - 講師確認状況</div>
+          <div class="section-body">
+            <div class="table-wrapper">
+              <table id="prev-day-table">
+                <thead>
+                  <tr>
+                    <th style="width: 25%;">講師名</th>
+                    <th style="width: 25%;">対象日</th>
+                    <th style="width: 25%;">確認状況</th>
+                    <th style="width: 25%;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="prev-day-tbody">
+                  <tr data-id="prev-001">
+                    <td>田中講師</td>
+                    <td>2026/12/24</td>
+                    <td><span class="status-label confirmed">確認済み</span></td>
+                    <td>-</td>
+                  </tr>
+                  <tr class="unconfirmed" data-id="prev-002">
+                    <td>佐藤講師</td>
+                    <td>2026/12/24</td>
+                    <td><span class="status-label unconfirmed">未確認</span></td>
+                    <td><button>再通知</button></td>
+                  </tr>
+                  <tr class="unconfirmed" data-id="prev-003">
+                    <td>鈴木講師</td>
+                    <td>2026/12/24</td>
+                    <td><span class="status-label unconfirmed">未確認</span></td>
+                    <td><button>再通知</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function() {
+  var TABLE_DEFS = window.AIVIC_TABLES || [];
+  var PRESET_SEED = window.AIVIC_PRESET_SEED || {};
+  var SYSTEM_NAME = window.AIVIC_SYSTEM_NAME || "";
+  var APP_ID = window.AIVIC_APP_ID || "";
+  var API_URL = (window.AIVIC_API_URL && window.AIVIC_API_URL !== "REPLACE_WITH_API_URL")
+    ? window.AIVIC_API_URL : window.location.origin;
+
+  // 通知 helper ( SPA 版と同じ )
+  window.aivicNotify = (function() {
+    function ensureContainer() {
+      var c = document.getElementById("aivic-toast-container");
+      if (c) return c;
+      c = document.createElement("div");
+      c.id = "aivic-toast-container";
+      c.style.cssText = "position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:360px;";
+      document.body.appendChild(c);
+      return c;
+    }
+    function show(msg, type) {
+      var c = ensureContainer();
+      var el = document.createElement("div");
+      el.textContent = msg;
+      el.style.cssText = "padding:10px 16px;border-radius:8px;font-size:13px;line-height:1.4;pointer-events:auto;color:#fff;background:" + (type === "error" ? "#dc2626" : "#d97706");
+      c.appendChild(el);
+      setTimeout(function() {
+        el.style.transition = "opacity .3s";
+        el.style.opacity = "0";
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+      }, type === "error" ? 6000 : 4500);
+    }
+    return {
+      error: function(msg) { show("❌ " + msg, "error"); },
+      warn:  function(msg) { show("⚠️ " + msg, "warn"); },
+    };
+  })();
+
+  // CRUD API ( SPA 版と同じ )
+  window.aivicApi = (function() {
+    function dbErr(op) { window.aivicNotify.error("データベースエラー ( " + op + " ): APIサーバーに接続できません。"); }
+    function newId() { return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
+    function q(i) {
+      var t = TABLE_DEFS[i];
+      var dbP = (window.AIVIC_DB_TYPE && window.AIVIC_DB_TYPE !== "dynamodb") ? "&db=" + encodeURIComponent(window.AIVIC_DB_TYPE) : "";
+      return "?app=" + encodeURIComponent(APP_ID) + "&system=" + encodeURIComponent(SYSTEM_NAME) + "&table=" + encodeURIComponent(t ? t.tableName : "table" + i) + dbP;
+    }
+    return {
+      list: async function(tableIndex) {
+        if (!API_URL) return [];
+        try { var r = await fetch(API_URL + "/api/" + tableIndex + q(tableIndex)); var d = await r.json(); return Array.isArray(d) ? d : (d.items || []); }
+        catch(e) { dbErr("データ取得"); return []; }
+      },
+      save: async function(tableIndex, item) {
+        if (!API_URL) { dbErr("保存"); return null; }
+        var now = new Date().toISOString();
+        var rec = Object.assign({}, item, { id: item.id || newId(), createdAt: item.createdAt || now, updatedAt: now });
+        try { var r = await fetch(API_URL + "/api/" + tableIndex + q(tableIndex), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(rec) }); return await r.json(); }
+        catch(e) { dbErr("保存"); return null; }
+      },
+      update: async function(tableIndex, id, changes) {
+        if (!API_URL) { dbErr("更新"); return null; }
+        try { var r = await fetch(API_URL + "/api/" + tableIndex + "/" + id + q(tableIndex), { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({}, changes, {updatedAt: new Date().toISOString()})) }); return await r.json(); }
+        catch(e) { dbErr("更新"); return null; }
+      },
+      delete: async function(tableIndex, id) {
+        if (!API_URL) { dbErr("削除"); return {deleted:false}; }
+        try { await fetch(API_URL + "/api/" + tableIndex + "/" + id + q(tableIndex), {method:"DELETE"}); return {deleted:true}; }
+        catch(e) { dbErr("削除"); return {deleted:false}; }
+      },
+    };
+  })();
+
+  // showScreen はマルチページ構成ではページ遷移として動く。
+  var _aivicNavLastTime = 0;
+  var _aivicNavLastTarget = "";
+  var _aivicReady = false;
+  window.showScreen = function(screenId) {
+    if (!screenId) return;
+    if (screenId === window.AIVIC_PAGE_SCREEN_ID) return;
+    var targetPath = './' + encodeURIComponent(screenId) + '.html';
+    var currentName = (window.location.pathname.split('/').pop() || '');
+    if (currentName === (encodeURIComponent(screenId) + '.html') ||
+        currentName === (screenId + '.html')) {
+      return;
+    }
+    var now = Date.now();
+    if (_aivicNavLastTarget === targetPath && (now - _aivicNavLastTime) < 100) {
+      console.warn('[aivic] showScreen 連続呼び出し検知。 無限ループ防止のため抑制:', screenId);
+      return;
+    }
+    if (!_aivicReady) {
+      console.warn('[aivic] DOMContentLoaded 前の showScreen 呼び出し。 抑制:', screenId);
+      return;
+    }
+    _aivicNavLastTime = now;
+    _aivicNavLastTarget = targetPath;
+    window.location.href = targetPath;
+  };
+
+  function seedAllIfEmpty() {
+    if (!API_URL) return Promise.resolve();
+    return Promise.all(TABLE_DEFS.map(function(t, i) {
+      var preset = PRESET_SEED[t.tableName];
+      if (!Array.isArray(preset) || preset.length === 0) return Promise.resolve();
+      return window.aivicApi.list(i).then(function(existing) {
+        if (existing && existing.length > 0) return;
+        return Promise.all(preset.map(function(row) { return window.aivicApi.save(i, row); }));
+      }).catch(function() {});
+    }));
+  }
+
+  // ── 初期表示: このページ専用の panel に initFn を実行 ──
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(function() { _aivicReady = true; }, 1500);
+    var pageScreenId = window.AIVIC_PAGE_SCREEN_ID;
+    if (!pageScreenId) return;
+
+    // AI シェルが SPA 用の初期表示処理を持っていても、マルチページでは
+    // このファイルに割り当てられた画面だけを表示する。
+    document.querySelectorAll('[data-aivic-panel]').forEach(function(panel) {
+      var isCurrent = panel.getAttribute('data-aivic-panel') === pageScreenId;
+      panel.style.display = isCurrent ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('[data-aivic-nav]').forEach(function(btn) {
+      var isActive = btn.getAttribute("data-aivic-nav") === pageScreenId;
+      btn.classList.toggle("aivic-active", isActive);
+      btn.setAttribute("aria-current", isActive ? "page" : "false");
+    });
+
+    var container = document.querySelector('[data-aivic-panel="' + pageScreenId + '"]');
+    if (!container) return;
+
+    // content 要素の hidden 強制除去 ( 2026-05-24 Playwright 大量 fail 対応 )
+    var isModalLike = function(el) {
+      if (!el || !el.classList) return false;
+      var cn = String(el.className || "");
+      if (/\bmodal\b|\bdialog\b|\boverlay\b|\bpopup\b|\bdropdown\b|\btooltip\b/i.test(cn)) return true;
+      var role = el.getAttribute && el.getAttribute("role");
+      if (role === "dialog" || role === "alertdialog" || role === "tooltip" || role === "menu") return true;
+      if (el.hasAttribute && (el.hasAttribute("data-modal") || el.hasAttribute("data-dropdown") || el.hasAttribute("data-popup") || el.hasAttribute("data-aivic-overlay"))) return true;
+      // 【2026-06-25】 class/role が無くても inline で画面を覆う overlay ( position:fixed ) は modal 扱いにして、
+      //  content 強制可視化が誤ってダイアログをロード時に表示してしまわないようにする。
+      if (el.style && el.style.position === "fixed") return true;
+      return false;
+    };
+    var unhideContentElements = function(root) {
+      var all = root.querySelectorAll('.hidden, [hidden], [style*="display:none"], [style*="display: none"]');
+      for (var k = 0; k < all.length; k++) {
+        var el = all[k];
+        if (isModalLike(el)) continue;
+        var p = el.parentElement;
+        var insideModal = false;
+        while (p && p !== root) {
+          if (isModalLike(p)) { insideModal = true; break; }
+          p = p.parentElement;
+        }
+        if (insideModal) continue;
+        el.classList.remove('hidden');
+        el.removeAttribute('hidden');
+        if (el.style && el.style.display === 'none') el.style.display = '';
+      }
+    };
+    try { unhideContentElements(container); } catch (e) { console.warn('[aivic] unhideContent failed:', e); }
+
+    var initJsSource = window.AIVIC_PAGE_INIT_JS;
+    if (!initJsSource) {
+      seedAllIfEmpty();
+      return;
+    }
+    var initFn = null;
+    try {
+      initFn = (new Function("return (" + initJsSource + ")"))();
+    } catch (e) {
+      console.error("[aivic] initJs compile error:", pageScreenId, e);
+      return;
+    }
+    if (typeof initFn !== "function") return;
+
+    seedAllIfEmpty().then(function() {
+      return Promise.all(TABLE_DEFS.map(function(t, i) {
+        return window.aivicApi.list(i)
+          .then(function(records) { return Object.assign({}, t, { records: records }); })
+          .catch(function() { return Object.assign({}, t, { records: [] }); });
+      }));
+    }).then(function(tables) {
+      try { initFn(container, API_URL, tables); } catch (e) { console.error("[aivic] initFn error:", pageScreenId, e); }
+      _aivicReady = true;
+    });
+  });
+
+  // 【2026-06-27 強化・必ず閉じられる保証】 モーダル/ダイアログを確実に閉じる安全網。
+  //  旧版は Esc のみ + セレクタ .overlay が class="modal-overlay" にマッチせず ( クラストークンが別 )
+  //  閉じられなかった ( ユーザー報告 2026-06-27: ダイアログが閉じない ) 。 ① Esc ② オーバーレイ背景クリック
+  //  ③ 閉じる系ボタン の 3 経路で閉じる。 セレクタは複合クラスも拾うよう [class*="overlay"] を含む。
+  //  閉じ方は「開クラス ( active/open/show 等 ) があれば外す ( 再オープン可 ) 、 無ければ inline display:none」。
+  //  modal-header 等の sub-part を誤って隠さないため [class*="modal"] は使わない。
+  var AIVIC_OVERLAY_SELECTOR = '[class*="overlay"],[data-aivic-overlay],[data-modal],[role="dialog"],[role="alertdialog"]';
+  var aivicCloseOverlay = function(el) {
+    if (!el || !el.classList) return;
+    var openClasses = ["active", "open", "show", "visible", "is-open", "is-active", "show-modal"];
+    var removed = false;
+    for (var c = 0; c < openClasses.length; c++) {
+      if (el.classList.contains(openClasses[c])) { el.classList.remove(openClasses[c]); removed = true; }
+    }
+    if (!removed && el.style) el.style.display = "none";
+  };
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "Escape" && e.keyCode !== 27) return;
+    var ov = document.querySelectorAll(AIVIC_OVERLAY_SELECTOR);
+    for (var i = 0; i < ov.length; i++) aivicCloseOverlay(ov[i]);
+  });
+  document.addEventListener("click", function(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.closest) {
+      var closer = t.closest('.modal-close,[data-modal-close],[data-close],[data-dismiss]');
+      if (closer) {
+        var oc = closer.closest(AIVIC_OVERLAY_SELECTOR);
+        if (oc) { aivicCloseOverlay(oc); return; }
+      }
+    }
+    // 背景 ( オーバーレイ要素そのもの ) を直接クリックした時のみ閉じる ( モーダル本体クリックでは閉じない ) 。
+    if (t.matches && t.matches(AIVIC_OVERLAY_SELECTOR) && t === e.target) {
+      aivicCloseOverlay(t);
+    }
+  });
+  // 【2026-06-28 強化・ロード時に必ず閉じる】 生成 AI が overlay を初期 display:none にし忘れた場合でも、
+  //  ロード直後にダイアログが画面を覆って操作不能になる事故 ( ユーザー報告 2026-06-28: ダイアログが常に表示され
+  //  閉じられない ) を防ぐ。 認識可能な overlay/dialog セレクタに該当する要素はロード時に必ず閉じる
+  //  ( 開クラス除去 or display:none ) 。 真にロード時表示すべき業務コンテンツは overlay セレクタに該当しないため
+  //  影響しない ( パネルコンテナは data-aivic-panel で別管理 ) 。
+  var aivicHideOverlaysOnLoad = function() {
+    var ov = document.querySelectorAll(AIVIC_OVERLAY_SELECTOR);
+    for (var i = 0; i < ov.length; i++) aivicCloseOverlay(ov[i]);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", aivicHideOverlaysOnLoad);
+  } else {
+    aivicHideOverlaysOnLoad();
+  }
+})();
+
+</script>
+</body>
+</html>

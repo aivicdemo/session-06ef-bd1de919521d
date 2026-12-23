@@ -1,0 +1,1053 @@
+{
+  "systemId": "itg-3",
+  "systemName": "月謝管理・事務確認システム",
+  "cssTheme": "テイスト「事務的」は具体的な色名を含まないため、明度・彩度を抑えた無彩色寄りのクールな管理画面として設計します。面は平坦で装飾を排し、境界線と余白で情報の秩序を作ります。\n\n:root {\n  --primary: #3a4a5c;\n  --primary-hover: #2c3a4a;\n  --bg-main: #eef0f2;\n  --bg-card: #f8f9fa;\n  --bg-sidebar: #e2e5e9;\n  --border: #c4cad2;\n  --text: #1e2630;\n  --text-muted: #5c6672;\n  --top-bar-bg: #2c3440;\n  --top-bar-border: #1e242d;\n  --top-bar-text: #e6eaf0;\n  --font-family: \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n  --radius-card: 2px;\n  --radius-control: 2px;\n  --shadow-card: 0 1px 0 rgba(30, 38, 48, 0.08);\n  --border-width: 1px;\n  --control-height: 34px;\n  --space-unit: 8px;\n  --motion-duration: 120ms;\n  --surface-texture: linear-gradient(0deg, rgba(30, 38, 48, 0.025) 1px, transparent 1px);\n  --surface-texture-size: 100% 24px;\n  --surface-texture-position: 0 0;\n}",
+  "screens": [
+    {
+      "id": "scr-1798004686139-zl11",
+      "name": "未対応一覧画面",
+      "purpose": "週末や夜に、保護者連絡・振替、体験後の案内、月謝入金の未対応項目を一覧で確認し、今日対応する項目を選んで処理し、選ばなかった項目を次回へ持ち越す。体験後案内の送信と月謝入金の確認もこの画面で行う。",
+      "items": [
+        "未対応項目一覧（保護者連絡・振替、体験後の案内、月謝入金の区分表示）",
+        "区分絞り込みボタン（すべて・保護者連絡・振替・体験後の案内・月謝入金）",
+        "今日対応する項目の選択チェックボックス",
+        "選択した項目を今日の対応へ進むボタン",
+        "選ばなかった項目を次回へ持ち越すボタン",
+        "持ち越し項目一覧表示",
+        "体験後案内の送信ボタン（未送信の親子のみ表示）",
+        "体験後案内の送信済み表示",
+        "月謝入金の確認切り替えボタン（月謝未入金／月謝入金確認済み）",
+        "生徒別入金一覧（入金済み・未入金の区分表示）",
+        "対象月の選択欄（月謝入金の確認対象となる月を選ぶ）",
+        "入金記録が1件もない場合に、入金の判定ができない旨を表示する案内メッセージ"
+      ]
+    }
+  ],
+  "screenPanels": [
+    {
+      "screenId": "scr-1798004686139-zl11",
+      "panelHtml": "\n  <style>\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] {\n      font-family: var(--font-family);\n      color: var(--text);\n      background: var(--bg-main);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      padding: calc(var(--space-unit) * 3);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .panel-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: flex-start;\n      margin-bottom: calc(var(--space-unit) * 2);\n      gap: calc(var(--space-unit) * 2);\n      flex-wrap: wrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .panel-title {\n      font-size: 18px;\n      font-weight: bold;\n      color: var(--text);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .header-controls {\n      display: flex;\n      gap: calc(var(--space-unit) * 1);\n      align-items: center;\n      flex-wrap: wrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .month-select-group {\n      display: flex;\n      gap: calc(var(--space-unit) * 1);\n      align-items: center;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .month-select-label {\n      font-size: 13px;\n      color: var(--text-muted);\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .month-select {\n      padding: 0 calc(var(--space-unit) * 1);\n      height: var(--control-height);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background: var(--bg-card);\n      color: var(--text);\n      font-family: var(--font-family);\n      cursor: pointer;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .filter-buttons {\n      display: flex;\n      gap: calc(var(--space-unit) * 0.5);\n      flex-wrap: wrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .filter-btn {\n      padding: 0 calc(var(--space-unit) * 1.5);\n      height: var(--control-height);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background: var(--bg-card);\n      color: var(--text);\n      font-family: var(--font-family);\n      font-size: 13px;\n      cursor: pointer;\n      transition: all var(--motion-duration) ease;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .filter-btn:hover {\n      border-color: var(--primary);\n      background: #f0f4f8;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .filter-btn.active {\n      border-color: var(--primary);\n      background: var(--primary);\n      color: white;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table {\n      width: 100%;\n      border-collapse: collapse;\n      background: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      overflow: hidden;\n      margin-bottom: calc(var(--space-unit) * 2);\n      box-shadow: var(--shadow-card);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table thead {\n      background: #f0f2f5;\n      border-bottom: 1px solid var(--border);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table th {\n      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 1);\n      text-align: left;\n      font-weight: 600;\n      font-size: 12px;\n      color: var(--text-muted);\n      border-right: 1px solid var(--border);\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table th:last-child {\n      border-right: none;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table tbody tr {\n      border-bottom: 1px solid var(--border);\n      transition: background-color var(--motion-duration) ease;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table tbody tr:hover {\n      background: #fafbfc;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table tbody tr:last-child {\n      border-bottom: none;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table td {\n      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 1);\n      font-size: 13px;\n      border-right: 1px solid var(--border);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .items-table td:last-child {\n      border-right: none;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .item-checkbox {\n      width: 16px;\n      height: 16px;\n      margin: 0;\n      cursor: pointer;\n      accent-color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .category-badge {\n      display: inline-block;\n      padding: calc(var(--space-unit) * 0.5) calc(var(--space-unit) * 1);\n      background: #e8ecf1;\n      border: 1px solid var(--border);\n      border-radius: 1px;\n      font-size: 11px;\n      color: var(--text-muted);\n      font-weight: 500;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .item-content {\n      flex: 1;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .item-content-title {\n      font-weight: 500;\n      color: var(--text);\n      margin-bottom: 2px;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .item-content-desc {\n      font-size: 12px;\n      color: var(--text-muted);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .item-time {\n      font-size: 12px;\n      color: var(--text-muted);\n      white-space: nowrap;\n      text-align: right;\n      min-width: 100px;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .item-action {\n      text-align: center;\n      min-width: 100px;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .send-btn {\n      padding: 0 calc(var(--space-unit) * 1.5);\n      height: 28px;\n      border: 1px solid var(--primary);\n      border-radius: var(--radius-control);\n      background: var(--primary);\n      color: white;\n      font-family: var(--font-family);\n      font-size: 12px;\n      cursor: pointer;\n      transition: all var(--motion-duration) ease;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .send-btn:hover {\n      background: var(--primary-hover);\n      border-color: var(--primary-hover);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .send-btn:disabled {\n      background: #d0d6de;\n      border-color: #d0d6de;\n      color: var(--text-muted);\n      cursor: not-allowed;\n      opacity: 0.6;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .toggle-btn {\n      padding: 0 calc(var(--space-unit) * 1.5);\n      height: 28px;\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background: var(--bg-card);\n      color: var(--text);\n      font-family: var(--font-family);\n      font-size: 12px;\n      cursor: pointer;\n      transition: all var(--motion-duration) ease;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .toggle-btn:hover {\n      border-color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .toggle-btn.confirmed {\n      border-color: var(--primary);\n      background: #e8f0f8;\n      color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .sent-badge {\n      display: inline-block;\n      padding: calc(var(--space-unit) * 0.5) calc(var(--space-unit) * 1);\n      background: #e8f5e9;\n      border: 1px solid #a5d6a7;\n      border-radius: 1px;\n      font-size: 11px;\n      color: #2e7d32;\n      font-weight: 500;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .confirmed-badge {\n      display: inline-block;\n      padding: calc(var(--space-unit) * 0.5) calc(var(--space-unit) * 1);\n      background: #e8f5e9;\n      border: 1px solid #a5d6a7;\n      border-radius: 1px;\n      font-size: 11px;\n      color: #2e7d32;\n      font-weight: 500;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .action-group {\n      display: flex;\n      justify-content: flex-end;\n      gap: calc(var(--space-unit) * 1);\n      margin: calc(var(--space-unit) * 2) 0;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .action-btn {\n      padding: 0 calc(var(--space-unit) * 2.5);\n      height: var(--control-height);\n      border: 1px solid var(--primary);\n      border-radius: var(--radius-control);\n      background: var(--primary);\n      color: white;\n      font-family: var(--font-family);\n      font-size: 14px;\n      font-weight: 500;\n      cursor: pointer;\n      transition: all var(--motion-duration) ease;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .action-btn:hover {\n      background: var(--primary-hover);\n      border-color: var(--primary-hover);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .action-btn:disabled {\n      background: #d0d6de;\n      border-color: #d0d6de;\n      color: var(--text-muted);\n      cursor: not-allowed;\n      opacity: 0.6;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .carried-over-section {\n      margin: calc(var(--space-unit) * 3) 0 calc(var(--space-unit) * 2) 0;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .section-title {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n      margin-bottom: calc(var(--space-unit) * 1.5);\n      padding-bottom: calc(var(--space-unit) * 1);\n      border-bottom: 2px solid var(--border);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-section {\n      margin: calc(var(--space-unit) * 3) 0 0 0;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      margin-bottom: calc(var(--space-unit) * 1.5);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-title {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-toggle {\n      display: flex;\n      gap: calc(var(--space-unit) * 0.5);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-toggle-btn {\n      padding: 0 calc(var(--space-unit) * 1.5);\n      height: 28px;\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background: var(--bg-card);\n      color: var(--text);\n      font-family: var(--font-family);\n      font-size: 12px;\n      cursor: pointer;\n      transition: all var(--motion-duration) ease;\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-toggle-btn.active {\n      border-color: var(--primary);\n      background: var(--primary);\n      color: white;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table {\n      width: 100%;\n      border-collapse: collapse;\n      background: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      overflow: hidden;\n      box-shadow: var(--shadow-card);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table thead {\n      background: #f0f2f5;\n      border-bottom: 1px solid var(--border);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table th {\n      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 1);\n      text-align: left;\n      font-weight: 600;\n      font-size: 12px;\n      color: var(--text-muted);\n      border-right: 1px solid var(--border);\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table th:last-child {\n      border-right: none;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table tbody tr {\n      border-bottom: 1px solid var(--border);\n      transition: background-color var(--motion-duration) ease;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table tbody tr:hover {\n      background: #fafbfc;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table tbody tr:last-child {\n      border-bottom: none;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table td {\n      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 1);\n      font-size: 13px;\n      border-right: 1px solid var(--border);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-table td:last-child {\n      border-right: none;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-status-paid {\n      color: #2e7d32;\n      font-weight: 500;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .payment-status-unpaid {\n      color: #c62828;\n      font-weight: 500;\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .no-data-message {\n      padding: calc(var(--space-unit) * 2);\n      background: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      color: var(--text-muted);\n      font-size: 13px;\n      text-align: center;\n      box-shadow: var(--shadow-card);\n    }\n\n    [data-aivic-panel=\"scr-1798004686139-zl11\"] .empty-state {\n      padding: calc(var(--space-unit) * 3);\n      text-align: center;\n      color: var(--text-muted);\n      font-size: 13px;\n    }\n  </style>\n\n  <div class=\"panel-header\">\n    <div class=\"panel-title\">未対応一覧</div>\n    <div class=\"header-controls\">\n      <div class=\"month-select-group\">\n        <label class=\"month-select-label\">対象月（入金確認）:</label>\n        <select id=\"targetMonth\" class=\"month-select\">\n          <option value=\"2025-12\">2025年12月</option>\n          <option value=\"2025-11\">2025年11月</option>\n          <option value=\"2025-10\">2025年10月</option>\n        </select>\n      </div>\n      <div class=\"filter-buttons\">\n        <button class=\"filter-btn active\" data-filter=\"all\">すべて</button>\n        <button class=\"filter-btn\" data-filter=\"contact\">保護者連絡</button>\n        <button class=\"filter-btn\" data-filter=\"makeup\">振替</button>\n        <button class=\"filter-btn\" data-filter=\"trial\">体験後の案内</button>\n        <button class=\"filter-btn\" data-filter=\"payment\">月謝入金</button>\n      </div>\n    </div>\n  </div>\n\n  <table class=\"items-table\" id=\"itemsTable\">\n    <thead>\n      <tr>\n        <th style=\"width: 32px;\"></th>\n        <th style=\"width: 90px;\">区分</th>\n        <th style=\"width: 120px;\">対象</th>\n        <th>未対応の内容</th>\n        <th style=\"width: 140px;\">発生日時</th>\n        <th style=\"width: 150px;\"></th>\n      </tr>\n    </thead>\n    <tbody id=\"itemsTableBody\">\n      <tr data-item-id=\"item-1\" data-category=\"contact\">\n        <td><input type=\"checkbox\" class=\"item-checkbox\" data-item-id=\"item-1\"></td>\n        <td><span class=\"category-badge\">保護者連絡</span></td>\n        <td>田中太郎</td>\n        <td>欠席連絡への返信確認</td>\n        <td class=\"item-time\">2025/12/22 19:30</td>\n        <td class=\"item-action\"></td>\n      </tr>\n      <tr data-item-id=\"item-2\" data-category=\"makeup\">\n        <td><input type=\"checkbox\" class=\"item-checkbox\" data-item-id=\"item-2\"></td>\n        <td><span class=\"category-badge\">振替</span></td>\n        <td>鈴木花子</td>\n        <td>12月23日の振替授業のスケジュール調整</td>\n        <td class=\"item-time\">2025/12/22 15:45</td>\n        <td class=\"item-action\"></td>\n      </tr>\n      <tr data-item-id=\"item-3\" data-category=\"trial\">\n        <td><input type=\"checkbox\" class=\"item-checkbox\" data-item-id=\"item-3\"></td>\n        <td><span class=\"category-badge\">体験後の案内</span></td>\n        <td>山田次郎・田中美咲</td>\n        <td>体験授業後の体験後案内を送信</td>\n        <td class=\"item-time\">2025/12/22 17:00</td>\n        <td class=\"item-action\">\n          <button class=\"send-btn\" data-item-id=\"item-3\">送信</button>\n        </td>\n      </tr>\n      <tr data-item-id=\"item-4\" data-category=\"contact\">\n        <td><input type=\"checkbox\" class=\"item-checkbox\" data-item-id=\"item-4\"></td>\n        <td><span class=\"category-badge\">保護者連絡</span></td>\n        <td>伊藤太郎</td>\n        <td>月謝値下げ相談への返答</td>\n        <td class=\"item-time\">2025/12/22 14:20</td>\n        <td class=\"item-action\"></td>\n      </tr>\n      <tr data-item-id=\"item-5\" data-category=\"payment\">\n        <td><input type=\"checkbox\" class=\"item-checkbox\" data-item-id=\"item-5\"></td>\n        <td><span class=\"category-badge\">月謝入金</span></td>\n        <td>吉田太郎</td>\n        <td>12月の月謝入金を確認</td>\n        <td class=\"item-time\">2025/12/23 08:00</td>\n        <td class=\"item-action\"></td>\n      </tr>\n    </tbody>\n  </table>\n\n  <div class=\"action-group\">\n    <button class=\"action-btn\" id=\"proceedTodayBtn\">今日の対応へ進む</button>\n    <button class=\"action-btn\" id=\"carryOverBtn\">次回へ持ち越す</button>\n  </div>\n\n  <div class=\"carried-over-section\">\n    <div class=\"section-title\">次回へ持ち越し項目</div>\n    <table class=\"items-table\" id=\"carriedOverTable\">\n      <thead>\n        <tr>\n          <th style=\"width: 90px;\">区分</th>\n          <th style=\"width: 120px;\">対象</th>\n          <th>未対応の内容</th>\n          <th style=\"width: 140px;\">発生日時</th>\n        </tr>\n      </thead>\n      <tbody id=\"carriedOverTableBody\">\n      </tbody>\n    </table>\n    <div id=\"carriedOverEmpty\" class=\"empty-state\">持ち越し項目はありません</div>\n  </div>\n\n  <div class=\"payment-section\">\n    <div class=\"payment-header\">\n      <div class=\"payment-title\">月謝入金確認</div>\n      <div class=\"payment-toggle\">\n        <button class=\"payment-toggle-btn active\" data-status=\"unpaid\">未入金</button>\n        <button class=\"payment-toggle-btn\" data-status=\"paid\">入金済み</button>\n      </div>\n    </div>\n    <div id=\"paymentContainer\">\n      <table class=\"payment-table\" id=\"paymentTable\">\n        <thead>\n          <tr>\n            <th style=\"width: 150px;\">生徒名</th>\n            <th style=\"width: 120px;\">対象月</th>\n            <th>入金状況</th>\n          </tr>\n        </thead>\n        <tbody id=\"paymentTableBody\">\n          <tr>\n            <td>田中太郎</td>\n            <td>2025年12月</td>\n            <td class=\"payment-status-unpaid\">未入金</td>\n          </tr>\n          <tr>\n            <td>鈴木花子</td>\n            <td>2025年12月</td>\n            <td class=\"payment-status-paid\">入金済み</td>\n          </tr>\n          <tr>\n            <td>山田次郎</td>\n            <td>2025年12月</td>\n            <td class=\"payment-status-unpaid\">未入金</td>\n          </tr>\n        </tbody>\n      </table>\n    </div>\n  </div>\n",
+      "panelRoot": "<div data-aivic-panel=\"scr-1798004686139-zl11\">",
+      "initJs": "function(container, apiUrl, tables) { const filterBtns = container.querySelectorAll('.filter-btn'); const itemCheckboxes = container.querySelectorAll('.item-checkbox'); const itemsTableBody = container.querySelector('#itemsTableBody'); const carriedOverTableBody = container.querySelector('#carriedOverTableBody'); const carriedOverEmpty = container.querySelector('#carriedOverEmpty'); const proceedTodayBtn = container.querySelector('#proceedTodayBtn'); const carryOverBtn = container.querySelector('#carryOverBtn'); const sendBtns = container.querySelectorAll('.send-btn'); const paymentToggleBtns = container.querySelectorAll('.payment-toggle-btn'); const paymentTableBody = container.querySelector('#paymentTableBody'); const targetMonthSelect = container.querySelector('#targetMonth'); let currentFilter = 'all'; let selectedItems = new Set(); let carriedOverItems = []; const sentItems = new Set(); const confirmedPayments = new Set(); let currentPaymentStatus = 'unpaid'; const itemsData = window.aivicApi.list(tables.indexOf('未対応項目')); const paymentData = window.aivicApi.list(tables.indexOf('月謝入金')); itemsTableBody.innerHTML = ''; if (itemsData && itemsData.length > 0) { itemsData.forEach((item, idx) => { const row = document.createElement('tr'); row.setAttribute('data-item-id', 'item-' + idx); row.setAttribute('data-category', (item.項目種別 || '').toLowerCase()); row.innerHTML = '<td><input type=\\\"checkbox\\\" class=\\\"item-checkbox\\\" data-item-id=\\\"item-' + idx + '\\\"></td><td><span class=\\\"category-badge\\\">' + (item.項目種別 || '') + '</span></td><td>' + (item.対象生徒ID ? '生徒' : item.対象保護者ID ? '保護者' : '') + '</td><td>' + (item.未対応の内容 || '') + '</td><td class=\\\"item-time\\\">' + (new Date(item.未対応の発生日時).toLocaleString('ja-JP') || '') + '</td><td class=\\\"item-action\\\"></td>'; itemsTableBody.appendChild(row); const checkbox = row.querySelector('.item-checkbox'); checkbox.addEventListener('change', () => { if (checkbox.checked) { selectedItems.add('item-' + idx); } else { selectedItems.delete('item-' + idx); } }); }); } filterBtns.forEach(btn => { btn.addEventListener('click', () => { filterBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentFilter = btn.dataset.filter; filterItems(); }); }); proceedTodayBtn.addEventListener('click', () => { if (selectedItems.size > 0) { selectedItems.forEach(itemId => { const row = itemsTableBody.querySelector('[data-item-id=\\\"' + itemId + '\\\"]'); if (row && carriedOverItems.indexOf(itemId) === -1) { itemsTableBody.removeChild(row); } }); selectedItems.clear(); } }); carryOverBtn.addEventListener('click', () => { if (selectedItems.size > 0) { selectedItems.forEach(itemId => { const row = itemsTableBody.querySelector('[data-item-id=\\\"' + itemId + '\\\"]'); if (row) { const cells = row.querySelectorAll('td'); if (cells.length >= 5) { const newRow = document.createElement('tr'); newRow.setAttribute('data-item-id', itemId); newRow.innerHTML = '<td><span class=\\\"category-badge\\\">' + (cells[1].querySelector('.category-badge').textContent || '') + '</span></td>' + '<td>' + (cells[2].textContent || '') + '</td>' + '<td>' + (cells[3].textContent || '') + '</td>' + '<td class=\\\"item-time\\\">' + (cells[4].textContent || '') + '</td>'; carriedOverTableBody.appendChild(newRow); carriedOverItems.push(itemId); itemsTableBody.removeChild(row); } } }); selectedItems.clear(); updateCarriedOverDisplay(); } }); paymentTableBody.innerHTML = ''; if (paymentData && paymentData.length > 0) { paymentData.forEach(item => { const row = document.createElement('tr'); row.innerHTML = '<td>' + (item.生徒ID ? '生徒' : '') + '</td><td>' + (item.対象年月 || '') + '</td><td class=\\\"' + (item.入金確認済みフラグ ? 'payment-status-paid' : 'payment-status-unpaid') + '\\\">' + (item.入金確認済みフラグ ? '入金済み' : '未入金') + '</td>'; paymentTableBody.appendChild(row); }); } paymentToggleBtns.forEach(btn => { btn.addEventListener('click', () => { paymentToggleBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentPaymentStatus = btn.dataset.status; filterPayments(); }); }); targetMonthSelect.addEventListener('change', () => { updatePaymentDisplay(); }); function filterItems() { const rows = itemsTableBody.querySelectorAll('tr'); rows.forEach(row => { const category = row.dataset.category; if (currentFilter === 'all' || currentFilter === category) { row.style.display = ''; } else { row.style.display = 'none'; } }); } function updateCarriedOverDisplay() { carriedOverEmpty.style.display = carriedOverItems.length === 0 ? 'block' : 'none'; } function filterPayments() { const rows = paymentTableBody.querySelectorAll('tr'); rows.forEach(row => { const statusCell = row.querySelector('td:last-child'); if (!statusCell) return; const status = statusCell.textContent.trim() === '入金済み' ? 'paid' : 'unpaid'; row.style.display = (currentPaymentStatus === 'all' || currentPaymentStatus === status) ? '' : 'none'; }); } function updatePaymentDisplay() { const selectedMonth = targetMonthSelect.value; const rows = paymentTableBody.querySelectorAll('tr'); rows.forEach(row => { const monthCell = row.querySelector('td:nth-child(2)'); if (monthCell) { const monthText = monthCell.textContent.trim(); const monthMatch = monthText.match(/\\d{4}-\\d{2}/); row.style.display = (monthMatch && monthMatch[0] === selectedMonth) ? '' : 'none'; } }); } updateCarriedOverDisplay(); }",
+      "method": "ai"
+    }
+  ],
+  "tableDefinitions": [
+    {
+      "tableName": "利用者プロフィール",
+      "purpose": "ログインして使う利用者（塾長・アルバイト講師・保護者など）の基本情報と役割を管理する",
+      "columns": [
+        {
+          "name": "利用者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "利用者を一意に識別するID"
+        },
+        {
+          "name": "氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "利用者の氏名"
+        },
+        {
+          "name": "役割",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "役割の名前のうちログインして使う役割（塾長（経営者本人）/アルバイト講師（大学生）/保護者/体験授業の生徒・保護者/在籍生徒（小学生・中学生））から選ぶ"
+        },
+        {
+          "name": "メールアドレス",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "連絡とログインに使うメールアドレス"
+        },
+        {
+          "name": "電話番号",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "緊急連絡や電話連絡に使う電話番号"
+        },
+        {
+          "name": "利用環境メモ",
+          "type": "text",
+          "required": false,
+          "description": "文字入力が難しい・手がふさがる・画面を長く見られないなどの利用上の制約を記録する"
+        },
+        {
+          "name": "有効フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "利用者が現在利用可能かどうかを示す"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "レコードを作成した利用者の名前"
+        }
+      ]
+    },
+    {
+      "tableName": "保護者",
+      "purpose": "保護者の連絡先と、振替・欠席連絡の受付経路を管理する",
+      "columns": [
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "保護者を一意に識別するID"
+        },
+        {
+          "name": "氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "保護者の氏名"
+        },
+        {
+          "name": "連絡先電話番号",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "電話で連絡する際の番号"
+        },
+        {
+          "name": "LINE連絡先識別子",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "LINEで連絡する際の識別子"
+        },
+        {
+          "name": "主な連絡経路",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "保護者が普段連絡してくる経路（LINE・電話・メモのいずれか）"
+        },
+        {
+          "name": "利用者ID",
+          "type": "uuid",
+          "required": false,
+          "description": "この保護者がログインして使う場合の利用者を指すID 参照先: 利用者プロフィール"
+        },
+        {
+          "name": "備考",
+          "type": "text",
+          "required": false,
+          "description": "連絡時の注意事項などの自由記述"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この保護者レコードが作成された日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この保護者レコードが最後に更新された日時"
+        },
+        {
+          "name": "作成者",
+          "type": "uuid",
+          "required": false,
+          "description": "このレコードを作成した利用者のID 参照先: 利用者プロフィール"
+        }
+      ]
+    },
+    {
+      "tableName": "生徒",
+      "purpose": "在籍生徒（小学生・中学生）1人を1行で表し、保護者との紐付け、欠席・振替の対象、月謝入金の対象となる生徒の基本情報を管理する",
+      "columns": [
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "生徒を一意に識別する主キー"
+        },
+        {
+          "name": "生徒氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "生徒の氏名"
+        },
+        {
+          "name": "学年",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "生徒の学年（例: 小学3年, 中学1年）"
+        },
+        {
+          "name": "在籍区分",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "在籍生徒か体験授業の生徒かを示す区分"
+        },
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "連絡の相手となる保護者を指す参照先: 保護者"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": false,
+          "description": "主に担当するアルバイト講師を指す参照先: 利用者プロフィール"
+        },
+        {
+          "name": "入塾日",
+          "type": "timestamp",
+          "required": false,
+          "description": "生徒が入塾した日時"
+        },
+        {
+          "name": "退塾日",
+          "type": "timestamp",
+          "required": false,
+          "description": "生徒が退塾した日時"
+        },
+        {
+          "name": "備考",
+          "type": "text",
+          "required": false,
+          "description": "生徒に関する補足情報"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この行を作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この行を最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": false,
+          "description": "この行を作成した人を指す参照先: 利用者プロフィール"
+        }
+      ]
+    },
+    {
+      "tableName": "月謝入金",
+      "purpose": "生徒ごとの月謝の入金記録を保持し、月初の入金状況の確認で入金済み・未入金の判定に使う",
+      "columns": [
+        {
+          "name": "月謝入金ID",
+          "type": "uuid",
+          "required": true,
+          "description": "月謝入金の記録を一意に識別するID"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "入金した生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "対象年月",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "入金の対象となる月（例 2025-04）"
+        },
+        {
+          "name": "入金額",
+          "type": "integer",
+          "required": true,
+          "description": "入金された月謝の金額（円）"
+        },
+        {
+          "name": "入金日",
+          "type": "timestamp",
+          "required": false,
+          "description": "月謝が入金された日時"
+        },
+        {
+          "name": "入金確認済みフラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "塾長が入金を確認したかどうか"
+        },
+        {
+          "name": "入金確認日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "塾長が入金を確認した日時"
+        },
+        {
+          "name": "備考",
+          "type": "text",
+          "required": false,
+          "description": "入金に関する補足メモ"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この入金記録を作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この入金記録を最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この入金記録を作成した利用者のID 参照先: 利用者プロフィール"
+        }
+      ]
+    },
+    {
+      "tableName": "未対応項目",
+      "purpose": "週末や夜に塾長が一覧で確認する保護者連絡・振替・体験後案内・月謝確認の未対応項目を1件ずつ表し、今日対応するか次回へ持ち越すかの判断を記録する",
+      "columns": [
+        {
+          "name": "未対応項目ID",
+          "type": "uuid",
+          "required": true,
+          "description": "未対応項目を一意に識別するID"
+        },
+        {
+          "name": "項目種別",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "保護者連絡・振替・体験後案内・月謝確認のいずれかを表す区分"
+        },
+        {
+          "name": "対象の参照ID",
+          "type": "uuid",
+          "required": true,
+          "description": "未対応となっている対象の記録のID 参照先: 振替授業の依頼"
+        },
+        {
+          "name": "対象生徒ID",
+          "type": "uuid",
+          "required": false,
+          "description": "未対応項目に関係する在籍生徒または体験の生徒のID 参照先: 生徒"
+        },
+        {
+          "name": "対象保護者ID",
+          "type": "uuid",
+          "required": false,
+          "description": "未対応項目で連絡する保護者のID 参照先: 保護者"
+        },
+        {
+          "name": "未対応の内容",
+          "type": "text",
+          "required": true,
+          "description": "塾長が一覧で内容を判断できるよう、未対応の作業内容を短く記した文"
+        },
+        {
+          "name": "未対応の発生日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "未対応項目が未対応一覧に並んだ日時"
+        },
+        {
+          "name": "今日の対応選択",
+          "type": "boolean",
+          "required": true,
+          "description": "塾長が今日対応する項目として選んだかどうかを表す真偽値 初期値は未選択"
+        },
+        {
+          "name": "次回へ持ち越し",
+          "type": "boolean",
+          "required": true,
+          "description": "今日対応しないと選ばれ次回対応へ持ち越したかどうかを表す真偽値"
+        },
+        {
+          "name": "対応状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "未対応・今日対応中・次回へ持ち越し・対応済みのいずれかを表す状態 別テーブルの状態とは独立"
+        },
+        {
+          "name": "対応完了日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "未対応項目の対応が完了した日時"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        }
+      ]
+    }
+  ],
+  "presetSeedData": {
+    "利用者プロフィール": [
+      {
+        "利用者ID": "rec-001",
+        "氏名": "田中太郎",
+        "役割": "塾長（経営者本人）",
+        "メールアドレス": "tanaka.taro@juku-hikari.example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "音声読み上げと画面拡大表示を併用。文字入力は音声入力を優先",
+        "有効フラグ": "true",
+        "作成日時": "2026-12-16 09:30:00",
+        "更新日時": "2026-12-22 18:45:00",
+        "作成者": "佐藤花子"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "鈴木健太",
+        "役割": "アルバイト講師（大学生）",
+        "メールアドレス": "misaki.sato@juku-hikari.example.jp",
+        "電話番号": "090-4821-3307",
+        "利用環境メモ": "夜間のみ利用。授業中は手がふさがるため音声入力を希望。長時間の画面注視は避けたい。",
+        "有効フラグ": true,
+        "作成日時": "2026-12-09 19:40:00",
+        "更新日時": "2026-12-22 21:15:00",
+        "作成者": "田村健一"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "高橋さくら",
+        "役割": "保護者",
+        "メールアドレス": "misaki.sato@example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "スマホで閲覧。日中は手がふさがることが多いため、通知は短文で送る",
+        "有効フラグ": true,
+        "作成日時": "2026-12-16 10:30:00",
+        "更新日時": "2026-12-22 18:45:00",
+        "作成者": "田村健一"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "伊藤直樹",
+        "役割": "保護者",
+        "メールアドレス": "misaki.sato@example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "文字入力が難しいため電話連絡中心。",
+        "有効フラグ": true,
+        "作成日時": "2026-12-21 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "渡辺優花",
+        "役割": "体験授業の生徒・保護者",
+        "メールアドレス": "misaki.sato@example.com",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "スマホで確認することが多い。長時間の画面閲覧は負担になりやすい。",
+        "有効フラグ": true,
+        "作成日時": "2026-12-15 10:30:00",
+        "更新日時": "2026-12-21 16:45:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "中村亮",
+        "役割": "体験授業の生徒・保護者",
+        "メールアドレス": "sato.yuma@example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "画面を長く見られないため、予定は短く簡潔に表示する",
+        "有効フラグ": true,
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "小林葵",
+        "役割": "保護者",
+        "メールアドレス": "misaki.sato@example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "退塾済み。スマホのみ利用、通知は夜間を避ける",
+        "有効フラグ": "false",
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-22 17:40:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "佐々木美咲",
+        "役割": "アルバイト講師（大学生）",
+        "メールアドレス": "sasaki.misaki@example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "別教室へ異動のため一時利用停止中。再開は年明け予定。",
+        "有効フラグ": "false",
+        "作成日時": "2026-12-16 10:15:00",
+        "更新日時": "2026-12-22 17:40:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "佐藤結衣",
+        "役割": "在籍生徒（小学生・中学生）",
+        "メールアドレス": "yui.sato@example.jp",
+        "電話番号": "090-1234-5678",
+        "利用環境メモ": "手がふさがりやすいため音声読み上げを利用。授業スケジュールを音声で確認する。",
+        "有効フラグ": true,
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-20 16:42:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "利用者ID": "rec-001",
+        "氏名": "松本遥",
+        "役割": "保護者",
+        "メールアドレス": "misaki.sato@example.com",
+        "電話番号": "090-5123-4567",
+        "利用環境メモ": "電話番号変更済み。メールアドレスの更新待ち。",
+        "有効フラグ": true,
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者": "田中太郎"
+      }
+    ],
+    "保護者": [
+      {
+        "保護者ID": "rec-001",
+        "氏名": "田中美穂",
+        "連絡先電話番号": "090-3381-7725",
+        "LINE連絡先識別子": "line_tanaka_miho",
+        "主な連絡経路": "LINE",
+        "利用者ID": "rec-001",
+        "備考": "前週火曜の欠席をLINEで連絡。振替日程を調整中。夕方以降の連絡が希望。",
+        "作成日時": "2026-12-18 14:20:00",
+        "更新日時": "2026-12-22 19:05:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "保護者ID": "rec-013",
+        "氏名": "佐藤美香",
+        "連絡先電話番号": "090-3381-7205",
+        "LINE連絡先識別子": "sato_mika_0712",
+        "主な連絡経路": "電話",
+        "利用者ID": "rec-005",
+        "備考": "中学2年の佐藤蓮の母。振替希望は電話で受付。平日夕方は仕事で不在がち、午後7時以降に折り返し可。",
+        "作成日時": "2026-12-22 14:20:00",
+        "更新日時": "2026-12-23 10:05:00",
+        "作成者": "rec-001"
+      },
+      {
+        "保護者ID": "rec-011",
+        "氏名": "渡辺美香",
+        "連絡先電話番号": "090-3381-7726",
+        "LINE連絡先識別子": "",
+        "主な連絡経路": "電話",
+        "利用者ID": "rec-006",
+        "備考": "体験後フォロー中。入塾の意向を確認中。夜間は避け、平日18時以降に電話する。",
+        "作成日時": "2026-12-19 10:20:00",
+        "更新日時": "2026-12-22 17:05:00",
+        "作成者": "rec-001"
+      },
+      {
+        "保護者ID": "rec-011",
+        "氏名": "中村典子",
+        "連絡先電話番号": "090-3381-7249",
+        "LINE連絡先識別子": "@nakamura_noriko_0712",
+        "主な連絡経路": "LINE",
+        "利用者ID": "rec-001",
+        "備考": "入塾済み。月謝入金確認済み。LINE中心で連絡。授業時間外の通知は短文で送る",
+        "作成日時": "2026-12-22 14:20:00",
+        "更新日時": "2026-12-23 09:10:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "保護者ID": "rec-001",
+        "氏名": "伊藤直樹",
+        "連絡先電話番号": "090-1234-5678",
+        "LINE連絡先識別子": "",
+        "主な連絡経路": "電話",
+        "利用者ID": "rec-001",
+        "備考": "文字入力が難しいため電話連絡中心。月謝振込未確認のため入金確認の連絡が必要。",
+        "作成日時": "2026-12-21 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "保護者ID": "rec-002",
+        "氏名": "松本遥",
+        "連絡先電話番号": "090-5123-4567",
+        "LINE連絡先識別子": "",
+        "主な連絡経路": "電話",
+        "利用者ID": "rec-001",
+        "備考": "電話番号変更済み。新番号への連絡を確認するまで授業後メモの再送は保留",
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者": "rec-001"
+      },
+      {
+        "保護者ID": "rec-101",
+        "氏名": "小林美恵",
+        "連絡先電話番号": "090-3368-2194",
+        "LINE連絡先識別子": "line_kobayashi_mie",
+        "主な連絡経路": "LINE",
+        "利用者ID": "rec-001",
+        "備考": "退塾済み。体験案内送付済みのまま履歴として保持。通知は夜間を避ける。",
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-22 17:40:00",
+        "作成者": "rec-001"
+      },
+      {
+        "保護者ID": "rec-101",
+        "氏名": "高橋美和",
+        "連絡先電話番号": "090-3381-7204",
+        "LINE連絡先識別子": "takahashi_miwa_line",
+        "主な連絡経路": "LINE",
+        "利用者ID": "rec-009",
+        "備考": "欠席連絡は受付済み。集約未完了。日中は手がふさがりやすいため、通知は短文で送る。",
+        "作成日時": "2026-12-22 08:50:00",
+        "更新日時": "2026-12-23 09:10:00",
+        "作成者": "rec-001"
+      }
+    ],
+    "生徒": [
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "田中美穂",
+        "学年": "小学3年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": "2026-12-06 00:00:00",
+        "退塾日": null,
+        "備考": "月謝入金確認済み。通常どおり在籍。",
+        "作成日時": "2026-12-01 10:00:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "佐藤結衣",
+        "学年": "中学1年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": "2026-12-08 00:00:00",
+        "退塾日": null,
+        "備考": "直近2回欠席。振替日程を保護者と調整中。",
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-20 16:42:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "山田葵",
+        "学年": "小学5年",
+        "在籍区分": "体験授業",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": null,
+        "退塾日": null,
+        "備考": "体験授業の案内を送付済み。入塾の意思確認待ち。",
+        "作成日時": "2026-12-18 10:00:00",
+        "更新日時": "2026-12-22 16:00:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "佐藤結衣",
+        "学年": "中学2年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": "2026-11-15 10:00:00",
+        "退塾日": null,
+        "備考": "音声読み上げ利用。授業スケジュールを音声で確認。",
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-20 16:42:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-013",
+        "生徒氏名": "山本陽翔",
+        "学年": "小学4年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-013",
+        "担当講師ID": "rec-003",
+        "入塾日": "2026-12-06 00:00:00",
+        "退塾日": null,
+        "備考": "月謝未入金。12月分の督促対象。",
+        "作成日時": "2026-12-03 10:00:00",
+        "更新日時": "2026-12-22 17:30:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "山本陽菜",
+        "学年": "中学3年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": "2026-11-15 16:00:00",
+        "退塾日": null,
+        "備考": "受験対策で振替を重ねている。次回授業は12/26に振替確定済み。",
+        "作成日時": "2026-11-10 10:00:00",
+        "更新日時": "2026-12-22 17:30:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "山田蒼",
+        "学年": "小学6年",
+        "在籍区分": "体験授業",
+        "保護者ID": "rec-002",
+        "担当講師ID": "rec-003",
+        "入塾日": "2026-12-20 00:00:00",
+        "退塾日": null,
+        "備考": "体験後フォロー中。12/25に面談予定。",
+        "作成日時": "2026-12-18 10:00:00",
+        "更新日時": "2026-12-22 16:30:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "佐藤結衣",
+        "学年": "中学1年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-002",
+        "担当講師ID": "rec-003",
+        "入塾日": "2026-12-08 16:00:00",
+        "退塾日": null,
+        "備考": "授業後メモ送付済み。手がふさがりやすいため音声読み上げを利用。",
+        "作成日時": "2026-12-03 10:15:00",
+        "更新日時": "2026-12-22 16:42:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "佐藤結衣",
+        "学年": "小学2年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": "2026-12-08 16:00:00",
+        "退塾日": null,
+        "備考": "保護者と連絡がつかず対応保留中。",
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-20 16:42:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒氏名": "佐藤結衣",
+        "学年": "小学1年",
+        "在籍区分": "在籍生徒",
+        "保護者ID": "rec-001",
+        "担当講師ID": "rec-001",
+        "入塾日": "2026-10-28 16:00:00",
+        "退塾日": "2026-12-20 17:30:00",
+        "備考": "手がふさがりやすいため音声読み上げを利用。退塾手続き済み。",
+        "作成日時": "2026-10-25 10:15:00",
+        "更新日時": "2026-12-20 16:42:00",
+        "作成者ID": "rec-001"
+      }
+    ],
+    "月謝入金": [
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-04",
+        "入金額": 15000,
+        "入金日": "2026-12-20 10:15:00",
+        "入金確認済みフラグ": true,
+        "入金確認日時": "2026-12-22 16:40:00",
+        "備考": "4月分月謝の振込入金を確認済み",
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-05",
+        "入金額": 12000,
+        "入金日": "2026-12-22 10:30:00",
+        "入金確認済みフラグ": false,
+        "入金確認日時": null,
+        "備考": "5月分未入金。月初確認で検出。保護者へ確認連絡予定",
+        "作成日時": "2026-12-23 09:00:00",
+        "更新日時": "2026-12-23 09:00:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-06",
+        "入金額": "15000",
+        "入金日": "2026-12-18 10:30:00",
+        "入金確認済みフラグ": "false",
+        "入金確認日時": "",
+        "備考": "中学生Cさん分。振込名義は保護者名。塾長の確認待ち。",
+        "作成日時": "2026-12-18 10:35:00",
+        "更新日時": "2026-12-22 09:20:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-12",
+        "入金額": "18000",
+        "入金日": "2026-12-20 10:30:00",
+        "入金確認済みフラグ": "true",
+        "入金確認日時": "2026-12-22 16:40:00",
+        "備考": "振替授業分として2,000円返金済み（12/15）",
+        "作成日時": "2026-12-20 10:30:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-11",
+        "入金額": 18000,
+        "入金日": "2026-12-22 14:30:00",
+        "入金確認済みフラグ": true,
+        "入金確認日時": "2026-12-23 09:15:00",
+        "備考": "別口座へ振込。対象年月と入金日が前後している",
+        "作成日時": "2026-12-22 15:00:00",
+        "更新日時": "2026-12-23 09:15:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-12",
+        "入金額": 12000,
+        "入金日": "2026-12-20 10:15:00",
+        "入金確認済みフラグ": true,
+        "入金確認日時": "2026-12-22 16:40:00",
+        "備考": "退塾予定のため最終月分。日割り精算メモあり",
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-12",
+        "入金額": 18000,
+        "入金日": "2026-12-20 10:15:00",
+        "入金確認済みフラグ": false,
+        "入金確認日時": null,
+        "備考": "入塾初月分。入塾日からの日割り額を要確認",
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-12",
+        "入金額": "24000",
+        "入金日": "2026-12-20 10:30:00",
+        "入金確認済みフラグ": "true",
+        "入金確認日時": "2026-12-22 17:15:00",
+        "備考": "兄弟（生徒G・H）分をまとめて入金。按分：G 12,000円・H 12,000円。",
+        "作成日時": "2026-12-20 10:30:00",
+        "更新日時": "2026-12-22 17:15:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-12",
+        "入金額": 14000,
+        "入金日": "2026-12-22 19:20:00",
+        "入金確認済みフラグ": false,
+        "入金確認日時": null,
+        "備考": "保護者より振込額が13000円少ないとの連絡あり。差額確認中。",
+        "作成日時": "2026-12-22 19:35:00",
+        "更新日時": "2026-12-23 09:10:00",
+        "作成者ID": "rec-001"
+      },
+      {
+        "月謝入金ID": "rec-001",
+        "生徒ID": "rec-001",
+        "対象年月": "2026-12",
+        "入金額": 28000,
+        "入金日": "2026-12-22 14:30:00",
+        "入金確認済みフラグ": false,
+        "入金確認日時": null,
+        "備考": "夏期講習費を含む入金。対象年月の区分が不明のため保留",
+        "作成日時": "2026-12-22 14:45:00",
+        "更新日時": "2026-12-23 09:10:00",
+        "作成者ID": "rec-001"
+      }
+    ],
+    "未対応項目": [
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "保護者連絡",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "田中美穂様の前週火曜欠席について振替の確認連絡",
+        "未対応の発生日時": "2026-12-22 17:30:00",
+        "今日の対応選択": true,
+        "次回へ持ち越し": false,
+        "対応状態": "未対応",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 17:30:00",
+        "更新日時": "2026-12-23 08:00:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "振替",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "佐藤結衣さんの振替候補日を保護者へ確認",
+        "未対応の発生日時": "2026-12-22 17:30:00",
+        "今日の対応選択": true,
+        "次回へ持ち越し": false,
+        "対応状態": "振替調整中",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 17:30:00",
+        "更新日時": "2026-12-23 09:00:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "体験後案内",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "渡辺優花さん宛て入塾案内の未送信。次回へ持ち越し判断",
+        "未対応の発生日時": "2026-12-21 16:45:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": true,
+        "対応状態": "体験後フォロー中",
+        "対応完了日時": null,
+        "作成日時": "2026-12-21 16:45:00",
+        "更新日時": "2026-12-22 16:40:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "月謝確認",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "高橋さくらさん宅の今月分の月謝入金を確認する",
+        "未対応の発生日時": "2026-12-22 17:30:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": false,
+        "対応状態": "月謝未入金",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 17:30:00",
+        "更新日時": "2026-12-22 17:30:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "保護者連絡",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "中村亮さんの振替授業日時を保護者へ通知",
+        "未対応の発生日時": "2026-12-22 17:30:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": false,
+        "対応状態": "振替確定済み",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 17:30:00",
+        "更新日時": "2026-12-22 17:30:00"
+      },
+      {
+        "未対応項目ID": "rec-101",
+        "項目種別": "体験後案内",
+        "対象の参照ID": "rec-201",
+        "対象生徒ID": "rec-301",
+        "対象保護者ID": "rec-401",
+        "未対応の内容": "体験案内の反応確認。伊藤直樹様へ電話で連絡",
+        "未対応の発生日時": "2026-12-22 10:00:00",
+        "今日の対応選択": true,
+        "次回へ持ち越し": false,
+        "対応状態": "体験案内送付済み",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 10:00:00",
+        "更新日時": "2026-12-23 09:00:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "保護者連絡",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "授業後メモ送付の確認（鈴木講師の授業内容は共有済み）",
+        "未対応の発生日時": "2026-12-22 17:30:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": false,
+        "対応状態": "授業後メモ送付済み",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 17:30:00",
+        "更新日時": "2026-12-22 21:15:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "月謝確認",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "入金確認済みの月謝について領収書の案内が未送付",
+        "未対応の発生日時": "2026-12-22 17:30:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": false,
+        "対応状態": "月謝入金確認済み",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 17:30:00",
+        "更新日時": "2026-12-22 17:30:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "保護者連絡",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "松本遥さんのメールアドレス確認（連絡先変更に伴う保護者情報の更新待ち）",
+        "未対応の発生日時": "2026-12-22 16:40:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": true,
+        "対応状態": "対応保留",
+        "対応完了日時": null,
+        "作成日時": "2026-12-22 16:40:00",
+        "更新日時": "2026-12-22 16:40:00"
+      },
+      {
+        "未対応項目ID": "rec-001",
+        "項目種別": "体験後案内",
+        "対象の参照ID": "rec-001",
+        "対象生徒ID": "rec-001",
+        "対象保護者ID": "rec-001",
+        "未対応の内容": "佐々木美咲さんの入塾手続き案内を送付",
+        "未対応の発生日時": "2026-12-20 10:15:00",
+        "今日の対応選択": false,
+        "次回へ持ち越し": false,
+        "対応状態": "対応済み",
+        "対応完了日時": "2026-12-22 16:40:00",
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 16:40:00"
+      }
+    ]
+  },
+  "shellHtml": "<!doctype html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>匠塾管理 - 月謝管理・事務確認システム</title>\n<!--AIVIC_GLOBALS-->\n<style>\n:root {\n  --primary: #3a4a5c;\n  --primary-hover: #2c3a4a;\n  --bg-main: #eef0f2;\n  --bg-card: #f8f9fa;\n  --bg-sidebar: #e2e5e9;\n  --border: #c4cad2;\n  --text: #1e2630;\n  --text-muted: #5c6672;\n  --top-bar-bg: #2c3440;\n  --top-bar-border: #1e242d;\n  --top-bar-text: #e6eaf0;\n  --font-family: \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n  --radius-card: 2px;\n  --radius-control: 2px;\n  --shadow-card: 0 1px 0 rgba(30, 38, 48, 0.08);\n  --border-width: 1px;\n  --control-height: 34px;\n  --space-unit: 8px;\n  --motion-duration: 120ms;\n  --surface-texture: linear-gradient(0deg, rgba(30, 38, 48, 0.025) 1px, transparent 1px);\n  --surface-texture-size: 100% 24px;\n  --surface-texture-position: 0 0;\n}\n* { box-sizing: border-box; }\nhtml, body { margin: 0; height: 100%; }\nbody {\n  font-family: var(--font-family);\n  color: var(--text);\n  background-color: var(--bg-main);\n  background-image: var(--surface-texture);\n  background-size: var(--surface-texture-size);\n  background-position: var(--surface-texture-position);\n  font-size: 13px;\n  line-height: 1.5;\n}\n.shell { display: grid; grid-template-rows: auto 1fr; height: 100vh; }\n.top-bar {\n  display: flex; align-items: center; justify-content: space-between;\n  height: 44px; padding: 0 16px;\n  background: var(--top-bar-bg); color: var(--top-bar-text);\n  border-bottom: var(--border-width) solid var(--top-bar-border);\n}\n.brand { font-weight: 700; letter-spacing: 0.02em; color: var(--top-bar-text); }\n.brand small { font-weight: 400; color: var(--top-bar-text); opacity: 0.75; margin-left: 8px; }\n.user-area { display: flex; align-items: center; gap: var(--space-unit); color: var(--top-bar-text); }\n.avatar {\n  width: 28px; height: 28px; border-radius: 50%;\n  background: var(--primary); color: #fff;\n  display: inline-flex; align-items: center; justify-content: center;\n  font-weight: 700; font-size: 12px;\n}\n.user-area a { color: var(--top-bar-text); margin-left: 4px; }\n.body { display: grid; grid-template-columns: 200px 1fr; min-height: 0; }\n.sidebar {\n  background: var(--bg-sidebar);\n  border-right: var(--border-width) solid var(--border);\n  padding: 12px 0; overflow-y: auto;\n}\n.nav-title { font-size: 11px; color: var(--text-muted); padding: 4px 16px 8px; text-transform: uppercase; letter-spacing: 0.06em; }\n.nav-item {\n  display: block; padding: 8px 16px; cursor: pointer;\n  color: var(--text); border-left: 2px solid transparent;\n  transition: background var(--motion-duration);\n}\n.nav-item:hover { background: rgba(30, 38, 48, 0.06); }\n.nav-item.aivic-active { border-left-color: var(--primary); background: var(--bg-card); font-weight: 600; }\n.content-area { overflow-y: auto; padding: 16px 20px; min-width: 0; }\n.page-title { font-size: 16px; font-weight: 700; margin: 0 0 2px; }\n.page-subtitle { color: var(--text-muted); font-size: 12px; margin: 0 0 12px; }\n.card {\n  background: var(--bg-card); border: var(--border-width) solid var(--border);\n  border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 12px;\n}\n.btn {\n  height: var(--control-height); padding: 0 12px;\n  border: var(--border-width) solid var(--border); border-radius: var(--radius-control);\n  background: var(--bg-card); color: var(--text); cursor: pointer; font-family: inherit; font-size: 12px;\n}\n.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }\n.btn-primary:hover { background: var(--primary-hover); }\n.tag {\n  display: inline-block; padding: 1px 6px; border: var(--border-width) solid var(--border);\n  border-radius: var(--radius-control); font-size: 11px; color: var(--text-muted); background: var(--bg-card);\n}\ntable { width: 100%; border-collapse: collapse; background: var(--bg-card); }\nth, td { text-align: left; padding: 6px 8px; border-bottom: var(--border-width) solid var(--border); font-size: 12px; }\nth { color: var(--text-muted); font-weight: 600; background: var(--bg-main); }\n@media (max-width: 760px) {\n  .body { grid-template-columns: 1fr; }\n  .sidebar { border-right: none; border-bottom: var(--border-width) solid var(--border); display: flex; gap: 4px; overflow-x: auto; padding: 6px; }\n  .nav-title { display: none; }\n  .nav-item { white-space: nowrap; border-left: none; border-bottom: 2px solid transparent; }\n  .nav-item.aivic-active { border-bottom-color: var(--primary); }\n}\n</style>\n</head>\n<body>\n<div class=\"shell\">\n  <header class=\"top-bar\" data-aivic-shell-pattern=\"sidebar\" data-aivic-nav-position=\"left\" data-aivic-density=\"simple\">\n    <div class=\"brand\">匠塾管理<small>月謝管理・事務確認システム</small></div>\n    <div class=\"user-area\">\n      <span class=\"avatar\">U</span>\n      <span>ユーザー</span>\n      <a href=\"./login.html\">ログアウト</a>\n    </div>\n  </header>\n  <div class=\"body\">\n    <aside class=\"sidebar\">\n      <div class=\"nav-title\">業務メニュー</div>\n      <a class=\"nav-item\" data-aivic-nav=\"scr-1798004686139-zl11\" onclick=\"showScreen('scr-1798004686139-zl11')\">未対応一覧</a>\n    </aside>\n    <main class=\"content-area\">\n      <div data-aivic-panel=\"scr-1798004686139-zl11\"></div>\n    </main>\n  </div>\n</div>\n<!--AIVIC_RUNTIME-->\n</body>\n</html>",
+  "screenTaste": "事務的"
+}

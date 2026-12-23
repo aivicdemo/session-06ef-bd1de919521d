@@ -1,0 +1,1355 @@
+{
+  "systemId": "itg-4",
+  "systemName": "講師・保護者向け授業記録共有システム",
+  "cssTheme": "テイスト「事務的」は具体的な色名を含まないため、明度・彩度を抑えた無彩色寄りのクールな管理画面として設計します。面は平坦で装飾を排し、境界線と余白で情報の秩序を作ります。\n\n:root {\n  --primary: #3a4a5c;\n  --primary-hover: #2c3a4a;\n  --bg-main: #eef0f2;\n  --bg-card: #f8f9fa;\n  --bg-sidebar: #e2e5e9;\n  --border: #c4cad2;\n  --text: #1e2630;\n  --text-muted: #5c6672;\n  --top-bar-bg: #2c3440;\n  --top-bar-border: #1e242d;\n  --top-bar-text: #e6eaf0;\n  --font-family: \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n  --radius-card: 2px;\n  --radius-control: 2px;\n  --shadow-card: 0 1px 0 rgba(30, 38, 48, 0.08);\n  --border-width: 1px;\n  --control-height: 34px;\n  --space-unit: 8px;\n  --motion-duration: 120ms;\n  --surface-texture: linear-gradient(0deg, rgba(30, 38, 48, 0.025) 1px, transparent 1px);\n  --surface-texture-size: 100% 24px;\n  --surface-texture-position: 0 0;\n}",
+  "screens": [
+    {
+      "id": "scr-1798004852097",
+      "name": "授業前の確認画面",
+      "purpose": "担当講師が授業直前に、担当生徒ごとの前回の授業の様子と保護者への伝達内容を一覧で確認し、当日朝の欠席・振替変動を確認したうえで、今日の声かけ・注意点を押して選ぶ操作と短い一言で書き留める。担当外の生徒の情報は表示しない。",
+      "items": [
+        "担当授業予定一覧",
+        "生徒別の前回の様子一覧",
+        "前回の様子の表示欄",
+        "保護者への伝達内容の表示欄",
+        "当日朝の欠席・振替変動欄",
+        "変動ありの表示と授業の流れ組み直しの目安",
+        "今日の声かけ・注意点の選択ボタン",
+        "授業前の声かけメモ入力欄",
+        "保存ボタン",
+        "確認済みチェックボタン"
+      ]
+    },
+    {
+      "id": "scr-1798004863422",
+      "name": "授業後ひとこと送信画面",
+      "purpose": "講師が担当生徒ごとの授業後の様子をひとことで入力し、内容を確認したうえで保護者へ送信する。その日の終わりに自動送信される処理の状態と、生徒別の送信済み・未送信を一覧で確認する。",
+      "items": [
+        "担当生徒名の一覧",
+        "定型文の選択ボタン（押して選び、必要なときだけ直す）",
+        "ひとこと入力欄（選択した定型文の修正用）",
+        "内容確認エリア（送信前の表示）",
+        "確認済みにするボタン",
+        "当日終了時の自動送信の状態表示",
+        "ひとこと送信記録の一覧（生徒名・送信済み／未送信の表示）",
+        "未送信のまま残った項目への注意表示"
+      ]
+    }
+  ],
+  "screenPanels": [
+    {
+      "screenId": "scr-1798004852097",
+      "panelHtml": "\n  <style>\n    [data-aivic-panel=\"scr-1798004852097\"] {\n      display: flex;\n      height: 100%;\n      gap: calc(var(--space-unit) * 2);\n      padding: calc(var(--space-unit) * 2);\n      background-color: var(--bg-main);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      font-family: var(--font-family);\n      color: var(--text);\n    }\n\n    .scr-1798004852097__left-panel {\n      flex: 0 0 280px;\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 1.5);\n      overflow-y: auto;\n    }\n\n    .scr-1798004852097__right-panel {\n      flex: 1;\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 2);\n      overflow-y: auto;\n    }\n\n    .scr-1798004852097__section-title {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n      margin: 0;\n      padding-bottom: calc(var(--space-unit) * 0.5);\n      border-bottom: 1px solid var(--border);\n    }\n\n    .scr-1798004852097__class-list {\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 1);\n    }\n\n    .scr-1798004852097__class-item {\n      padding: calc(var(--space-unit) * 1);\n      background-color: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      cursor: pointer;\n      transition: background-color var(--motion-duration);\n      font-size: 13px;\n      box-shadow: var(--shadow-card);\n    }\n\n    .scr-1798004852097__class-item:hover {\n      background-color: #f0f3f6;\n    }\n\n    .scr-1798004852097__class-item.active {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004852097__class-info {\n      display: flex;\n      flex-direction: column;\n      gap: 2px;\n    }\n\n    .scr-1798004852097__student-name {\n      font-weight: 600;\n    }\n\n    .scr-1798004852097__class-time {\n      font-size: 12px;\n      color: var(--text-muted);\n    }\n\n    .scr-1798004852097__class-item.active .scr-1798004852097__class-time {\n      color: rgba(255, 255, 255, 0.7);\n    }\n\n    .scr-1798004852097__content-section {\n      background-color: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      padding: calc(var(--space-unit) * 2);\n      box-shadow: var(--shadow-card);\n    }\n\n    .scr-1798004852097__subsection {\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 1);\n    }\n\n    .scr-1798004852097__subsection + .scr-1798004852097__subsection {\n      margin-top: calc(var(--space-unit) * 2);\n      padding-top: calc(var(--space-unit) * 2);\n      border-top: 1px solid var(--border);\n    }\n\n    .scr-1798004852097__subsection-label {\n      font-size: 13px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    .scr-1798004852097__content-text {\n      font-size: 13px;\n      line-height: 1.6;\n      color: var(--text);\n      white-space: pre-wrap;\n      word-break: break-word;\n    }\n\n    .scr-1798004852097__warning-box {\n      border-left: 4px solid #d4624a;\n      background-color: rgba(212, 98, 74, 0.08);\n      padding: calc(var(--space-unit) * 1.5);\n      border-radius: var(--radius-card);\n    }\n\n    .scr-1798004852097__warning-title {\n      font-weight: 600;\n      color: #d4624a;\n      font-size: 13px;\n      margin-bottom: calc(var(--space-unit) * 0.5);\n    }\n\n    .scr-1798004852097__warning-content {\n      font-size: 12px;\n      color: var(--text);\n      line-height: 1.6;\n    }\n\n    .scr-1798004852097__voice-buttons {\n      display: flex;\n      flex-wrap: wrap;\n      gap: calc(var(--space-unit) * 1);\n    }\n\n    .scr-1798004852097__button {\n      height: var(--control-height);\n      padding: 0 calc(var(--space-unit) * 1.5);\n      border: 1px solid var(--border);\n      background-color: var(--bg-card);\n      border-radius: var(--radius-control);\n      font-size: 12px;\n      font-family: var(--font-family);\n      cursor: pointer;\n      transition: all var(--motion-duration);\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      white-space: nowrap;\n      color: var(--text);\n    }\n\n    .scr-1798004852097__button:hover {\n      background-color: #f0f3f6;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004852097__button.selected {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004852097__memo-input {\n      width: 100%;\n      min-height: 80px;\n      padding: calc(var(--space-unit) * 1);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      font-family: var(--font-family);\n      font-size: 13px;\n      resize: vertical;\n      color: var(--text);\n      background-color: white;\n    }\n\n    .scr-1798004852097__memo-input::placeholder {\n      color: var(--text-muted);\n    }\n\n    .scr-1798004852097__action-buttons {\n      display: flex;\n      gap: calc(var(--space-unit) * 1);\n      justify-content: flex-end;\n      margin-top: calc(var(--space-unit) * 1.5);\n    }\n\n    .scr-1798004852097__action-btn {\n      height: var(--control-height);\n      padding: 0 calc(var(--space-unit) * 2);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      font-size: 13px;\n      font-family: var(--font-family);\n      cursor: pointer;\n      transition: all var(--motion-duration);\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      font-weight: 600;\n    }\n\n    .scr-1798004852097__action-btn--primary {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004852097__action-btn--primary:hover {\n      background-color: var(--primary-hover);\n      border-color: var(--primary-hover);\n    }\n\n    .scr-1798004852097__action-btn--secondary {\n      background-color: var(--bg-card);\n      color: var(--text);\n      border-color: var(--border);\n    }\n\n    .scr-1798004852097__action-btn--secondary:hover {\n      background-color: #f0f3f6;\n    }\n\n    .scr-1798004852097__checkbox {\n      display: flex;\n      align-items: center;\n      gap: calc(var(--space-unit) * 1);\n      font-size: 13px;\n      cursor: pointer;\n      user-select: none;\n    }\n\n    .scr-1798004852097__checkbox input[type=\"checkbox\"] {\n      width: 18px;\n      height: 18px;\n      cursor: pointer;\n      accent-color: var(--primary);\n    }\n\n    .scr-1798004852097__empty-state {\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      height: 300px;\n      color: var(--text-muted);\n      font-size: 13px;\n      text-align: center;\n    }\n  </style>\n\n  <!-- 左パネル：授業予定一覧 -->\n  <div class=\"scr-1798004852097__left-panel\">\n    <h3 class=\"scr-1798004852097__section-title\">担当授業予定</h3>\n    <div class=\"scr-1798004852097__class-list\" data-testid=\"class-list\">\n      <!-- JavaScript で生成 -->\n    </div>\n  </div>\n\n  <!-- 右パネル：作業領域 -->\n  <div class=\"scr-1798004852097__right-panel\">\n    <!-- 欠席・振替変動セクション -->\n    <div class=\"scr-1798004852097__content-section\" id=\"change-section\" style=\"display: none;\">\n      <div class=\"scr-1798004852097__subsection\">\n        <div class=\"scr-1798004852097__warning-box\">\n          <div class=\"scr-1798004852097__warning-title\">⚠ 当日朝の変動あり</div>\n          <div class=\"scr-1798004852097__warning-content\" id=\"change-detail\"></div>\n        </div>\n        <div style=\"margin-top: calc(var(--space-unit) * 1);\">\n          <label class=\"scr-1798004852097__checkbox\">\n            <input type=\"checkbox\" id=\"confirm-change\" data-testid=\"confirm-change\">\n            <span>変動を確認しました</span>\n          </label>\n        </div>\n      </div>\n    </div>\n\n    <!-- 前回の様子・伝達内容セクション -->\n    <div class=\"scr-1798004852097__content-section\">\n      <div class=\"scr-1798004852097__subsection\">\n        <label class=\"scr-1798004852097__subsection-label\">前回の授業の様子</label>\n        <div class=\"scr-1798004852097__content-text\" id=\"last-class-status\"></div>\n      </div>\n      <div class=\"scr-1798004852097__subsection\">\n        <label class=\"scr-1798004852097__subsection-label\">保護者への伝達内容</label>\n        <div class=\"scr-1798004852097__content-text\" id=\"parent-notification\"></div>\n      </div>\n    </div>\n\n    <!-- 今日の声かけ・注意点セクション -->\n    <div class=\"scr-1798004852097__content-section\">\n      <div class=\"scr-1798004852097__subsection\">\n        <label class=\"scr-1798004852097__subsection-label\">今日の声かけ・注意点を選ぶ</label>\n        <div class=\"scr-1798004852097__voice-buttons\" id=\"voice-options\">\n          <!-- JavaScript で生成 -->\n        </div>\n      </div>\n      <div class=\"scr-1798004852097__subsection\">\n        <label class=\"scr-1798004852097__subsection-label\">メモ（一言で書き留める）</label>\n        <textarea class=\"scr-1798004852097__memo-input\" id=\"voice-memo\" placeholder=\"今日のポイントや注意点を記入してください\" data-testid=\"voice-memo\"></textarea>\n      </div>\n      <div class=\"scr-1798004852097__action-buttons\">\n        <button class=\"scr-1798004852097__action-btn scr-1798004852097__action-btn--secondary\" id=\"btn-cancel\">キャンセル</button>\n        <button class=\"scr-1798004852097__action-btn scr-1798004852097__action-btn--primary\" id=\"btn-save\">保存</button>\n      </div>\n    </div>\n\n    <!-- 確認済みチェック -->\n    <div style=\"display: flex; justify-content: flex-end; margin-top: auto; gap: calc(var(--space-unit) * 1);\">\n      <label class=\"scr-1798004852097__checkbox\">\n        <input type=\"checkbox\" id=\"confirm-ready\" data-testid=\"confirm-ready\">\n        <span>確認済みにする</span>\n      </label>\n    </div>\n\n    <!-- 空状態 -->\n    <div class=\"scr-1798004852097__empty-state\" id=\"empty-state\">\n      授業予定を選んでください\n    </div>\n  </div>\n",
+      "panelRoot": "<div data-aivic-panel=\"scr-1798004852097\">",
+      "initJs": "function(container, apiUrl, tables) {\n  const voiceOptions = [\n    '気分が良さそう',\n    'やや消極的',\n    '集中できていない',\n    '質問が多い',\n    '宿題完了'\n  ];\n\n  let currentClassId = null;\n  let selectedVoice = null;\n  let classes = [];\n  let classesData = [];\n  let changesData = [];\n  let previousStatusData = [];\n\n  function initializeClasses() {\n    // テーブルデータを取得\n    classesData = window.aivicApi.list('授業予定');\n    changesData = window.aivicApi.list('担当生徒の欠席・振替変動');\n    previousStatusData = window.aivicApi.list('前回の様子・保護者への伝達内容');\n\n    // サンプルデータ\n    classes = [\n      {\n        id: 'class-1',\n        studentName: '山田太郎',\n        startTime: '15:00',\n        endTime: '16:00',\n        hasChange: true,\n        changeType: '振替',\n        changeNote: '元々は明日の予定から本日に振替',\n        lastClassStatus: '落ち着きなく進めていた。計算に時間がかかる傾向。',\n        parentNotification: '計算スピードアップのため、毎日10問の練習を家でやってもらうことを提案しました。'\n      },\n      {\n        id: 'class-2',\n        studentName: '田中花子',\n        startTime: '16:00',\n        endTime: '17:00',\n        hasChange: false,\n        lastClassStatus: '英文法がよく理解できていた。読む速度は少し遅い。',\n        parentNotification: '長めの英文に慣れさせるため、毎日短編を音読することをお勧めしました。'\n      }\n    ];\n\n    renderClassList();\n  }\n\n  function renderClassList() {\n    const listContainer = container.querySelector('[data-testid=\"class-list\"]');\n    listContainer.innerHTML = '';\n    \n    classes.forEach(cls => {\n      const item = document.createElement('div');\n      item.className = 'scr-1798004852097__class-item';\n      item.innerHTML = `\n        <div class=\"scr-1798004852097__class-info\">\n          <div class=\"scr-1798004852097__student-name\">${cls.studentName}</div>\n          <div class=\"scr-1798004852097__class-time\">${cls.startTime}～${cls.endTime}</div>\n        </div>\n      `;\n      item.addEventListener('click', () => selectClass(cls.id));\n      listContainer.appendChild(item);\n    });\n  }\n\n  function selectClass(classId) {\n    currentClassId = classId;\n    selectedVoice = null;\n    updateActiveClass();\n    renderWorkArea();\n  }\n\n  function updateActiveClass() {\n    const items = container.querySelectorAll('.scr-1798004852097__class-item');\n    items.forEach((item, index) => {\n      item.classList.toggle('active', classes[index].id === currentClassId);\n    });\n  }\n\n  function renderWorkArea() {\n    const currentClass = classes.find(c => c.id === currentClassId);\n    const emptyState = container.querySelector('#empty-state');\n    const contentSections = container.querySelectorAll('.scr-1798004852097__content-section');\n\n    if (!currentClass) {\n      emptyState.style.display = 'flex';\n      contentSections.forEach(s => s.style.display = 'none');\n      return;\n    }\n\n    emptyState.style.display = 'none';\n    contentSections.forEach(s => s.style.display = 'block');\n\n    // 変動情報の表示\n    const changeSection = container.querySelector('#change-section');\n    if (currentClass.hasChange) {\n      changeSection.style.display = 'block';\n      const changeDetail = container.querySelector('#change-detail');\n      changeDetail.textContent = `種類: ${currentClass.changeType}\\\\n${currentClass.changeNote}`;\n      container.querySelector('#confirm-change').checked = false;\n    } else {\n      changeSection.style.display = 'none';\n    }\n\n    // 前回の様子・伝達内容\n    container.querySelector('#last-class-status').textContent = currentClass.lastClassStatus;\n    container.querySelector('#parent-notification').textContent = currentClass.parentNotification;\n\n    // 声かけオプション\n    const voiceContainer = container.querySelector('#voice-options');\n    voiceContainer.innerHTML = '';\n    voiceOptions.forEach(option => {\n      const btn = document.createElement('button');\n      btn.className = 'scr-1798004852097__button';\n      btn.textContent = option;\n      btn.addEventListener('click', () => selectVoice(option, btn));\n      if (selectedVoice === option) btn.classList.add('selected');\n      voiceContainer.appendChild(btn);\n    });\n\n    // メモ入力欄をクリア\n    container.querySelector('#voice-memo').value = '';\n    container.querySelector('#confirm-ready').checked = false;\n  }\n\n  function selectVoice(voiceText, button) {\n    selectedVoice = voiceText;\n    container.querySelectorAll('#voice-options .scr-1798004852097__button').forEach(b => {\n      b.classList.remove('selected');\n    });\n    button.classList.add('selected');\n  }\n\n  function handleSave() {\n    const memo = container.querySelector('#voice-memo').value;\n    if (currentClassId && memo) {\n      console.log('Saved:', { currentClassId, selectedVoice, memo });\n      alert('保存しました：' + memo);\n    } else {\n      alert('メモを入力してください');\n    }\n  }\n\n  function handleCancel() {\n    container.querySelector('#voice-memo').value = '';\n    selectedVoice = null;\n    renderWorkArea();\n  }\n\n  container.querySelector('#btn-save').addEventListener('click', handleSave);\n  container.querySelector('#btn-cancel').addEventListener('click', handleCancel);\n\n  initializeClasses();\n}",
+      "method": "ai"
+    },
+    {
+      "screenId": "scr-1798004863422",
+      "panelHtml": "\n  <style>\n    [data-aivic-panel=\"scr-1798004863422\"] {\n      display: flex;\n      height: 100%;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 2);\n      padding: calc(var(--space-unit) * 2);\n      background-color: var(--bg-main);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      font-family: var(--font-family);\n      color: var(--text);\n    }\n\n    .scr-1798004863422__status-bar {\n      background-color: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 2);\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      font-size: 13px;\n      box-shadow: var(--shadow-card);\n    }\n\n    .scr-1798004863422__status-left {\n      display: flex;\n      align-items: center;\n      gap: calc(var(--space-unit) * 2);\n    }\n\n    .scr-1798004863422__status-item {\n      display: flex;\n      align-items: center;\n      gap: calc(var(--space-unit) * 0.5);\n    }\n\n    .scr-1798004863422__status-label {\n      color: var(--text-muted);\n    }\n\n    .scr-1798004863422__status-value {\n      font-weight: 600;\n      color: var(--text);\n      font-family: \"Courier New\", monospace;\n    }\n\n    .scr-1798004863422__content-wrapper {\n      display: flex;\n      gap: calc(var(--space-unit) * 2);\n      flex: 1;\n      min-height: 0;\n    }\n\n    .scr-1798004863422__left-panel {\n      flex: 0 0 300px;\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 1.5);\n      overflow-y: auto;\n    }\n\n    .scr-1798004863422__right-panel {\n      flex: 1;\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 2);\n      overflow-y: auto;\n    }\n\n    .scr-1798004863422__section-title {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n      margin: 0;\n      padding-bottom: calc(var(--space-unit) * 0.5);\n      border-bottom: 1px solid var(--border);\n    }\n\n    .scr-1798004863422__student-list {\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 1);\n    }\n\n    .scr-1798004863422__student-item {\n      padding: calc(var(--space-unit) * 1);\n      background-color: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      cursor: pointer;\n      transition: background-color var(--motion-duration);\n      font-size: 13px;\n      box-shadow: var(--shadow-card);\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      position: relative;\n    }\n\n    .scr-1798004863422__student-item::before {\n      content: '';\n      position: absolute;\n      left: 0;\n      top: 0;\n      bottom: 0;\n      width: 4px;\n      border-radius: 2px 0 0 2px;\n      background-color: transparent;\n    }\n\n    .scr-1798004863422__student-item.unsent::before {\n      background-color: var(--primary);\n    }\n\n    .scr-1798004863422__student-item:hover {\n      background-color: #f0f3f6;\n    }\n\n    .scr-1798004863422__student-item.active {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004863422__student-name {\n      font-weight: 600;\n    }\n\n    .scr-1798004863422__student-status {\n      font-size: 11px;\n      padding: 2px 6px;\n      border-radius: 2px;\n      background-color: var(--border);\n      color: var(--text-muted);\n    }\n\n    .scr-1798004863422__student-item.sent .scr-1798004863422__student-status {\n      background-color: #c8e6c9;\n      color: #2e7d32;\n    }\n\n    .scr-1798004863422__student-item.unsent .scr-1798004863422__student-status {\n      background-color: #ffccbc;\n      color: #d84315;\n    }\n\n    .scr-1798004863422__student-item.active .scr-1798004863422__student-status {\n      background-color: rgba(255, 255, 255, 0.3);\n      color: white;\n    }\n\n    .scr-1798004863422__content-section {\n      background-color: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      padding: calc(var(--space-unit) * 2);\n      box-shadow: var(--shadow-card);\n    }\n\n    .scr-1798004863422__subsection {\n      display: flex;\n      flex-direction: column;\n      gap: calc(var(--space-unit) * 1);\n    }\n\n    .scr-1798004863422__subsection + .scr-1798004863422__subsection {\n      margin-top: calc(var(--space-unit) * 2);\n      padding-top: calc(var(--space-unit) * 2);\n      border-top: 1px solid var(--border);\n    }\n\n    .scr-1798004863422__subsection-label {\n      font-size: 13px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    .scr-1798004863422__template-buttons {\n      display: flex;\n      flex-wrap: wrap;\n      gap: calc(var(--space-unit) * 1);\n    }\n\n    .scr-1798004863422__button {\n      height: var(--control-height);\n      padding: 0 calc(var(--space-unit) * 1.5);\n      border: 1px solid var(--border);\n      background-color: var(--bg-card);\n      border-radius: var(--radius-control);\n      font-size: 12px;\n      font-family: var(--font-family);\n      cursor: pointer;\n      transition: all var(--motion-duration);\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      white-space: nowrap;\n      color: var(--text);\n    }\n\n    .scr-1798004863422__button:hover {\n      background-color: #f0f3f6;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004863422__button.selected {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004863422__input-textarea {\n      width: 100%;\n      min-height: 100px;\n      padding: calc(var(--space-unit) * 1);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      font-family: var(--font-family);\n      font-size: 13px;\n      resize: vertical;\n      color: var(--text);\n      background-color: white;\n    }\n\n    .scr-1798004863422__input-textarea::placeholder {\n      color: var(--text-muted);\n    }\n\n    .scr-1798004863422__preview-box {\n      background-color: #f8f9fa;\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      padding: calc(var(--space-unit) * 1.5);\n      font-size: 13px;\n      line-height: 1.6;\n      color: var(--text);\n      white-space: pre-wrap;\n      word-break: break-word;\n      min-height: 60px;\n    }\n\n    .scr-1798004863422__preview-empty {\n      color: var(--text-muted);\n      font-style: italic;\n    }\n\n    .scr-1798004863422__warning-box {\n      border-left: 4px solid #d4624a;\n      background-color: rgba(212, 98, 74, 0.08);\n      padding: calc(var(--space-unit) * 1.5);\n      border-radius: var(--radius-card);\n    }\n\n    .scr-1798004863422__warning-title {\n      font-weight: 600;\n      color: #d4624a;\n      font-size: 13px;\n      margin-bottom: calc(var(--space-unit) * 0.5);\n    }\n\n    .scr-1798004863422__warning-content {\n      font-size: 12px;\n      color: var(--text);\n      line-height: 1.5;\n    }\n\n    .scr-1798004863422__action-buttons {\n      display: flex;\n      gap: calc(var(--space-unit) * 1);\n      justify-content: flex-end;\n      margin-top: calc(var(--space-unit) * 1.5);\n    }\n\n    .scr-1798004863422__action-btn {\n      height: var(--control-height);\n      padding: 0 calc(var(--space-unit) * 2);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      font-size: 13px;\n      font-family: var(--font-family);\n      cursor: pointer;\n      transition: all var(--motion-duration);\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      font-weight: 600;\n    }\n\n    .scr-1798004863422__action-btn--primary {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    .scr-1798004863422__action-btn--primary:hover {\n      background-color: var(--primary-hover);\n      border-color: var(--primary-hover);\n    }\n\n    .scr-1798004863422__action-btn--secondary {\n      background-color: var(--bg-card);\n      color: var(--text);\n      border-color: var(--border);\n    }\n\n    .scr-1798004863422__action-btn--secondary:hover {\n      background-color: #f0f3f6;\n    }\n\n    .scr-1798004863422__empty-state {\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      height: 300px;\n      color: var(--text-muted);\n      font-size: 13px;\n      text-align: center;\n    }\n  </style>\n\n  <!-- 上部：送信状態バー -->\n  <div class=\"scr-1798004863422__status-bar\">\n    <div class=\"scr-1798004863422__status-left\">\n      <div class=\"scr-1798004863422__status-item\">\n        <span class=\"scr-1798004863422__status-label\">当日終了時の自動送信予定：</span>\n        <span class=\"scr-1798004863422__status-value\" id=\"auto-send-time\">19:00</span>\n      </div>\n      <div class=\"scr-1798004863422__status-item\">\n        <span class=\"scr-1798004863422__status-label\">未送信：</span>\n        <span class=\"scr-1798004863422__status-value\" id=\"unsent-count\">0</span>\n        <span class=\"scr-1798004863422__status-label\">件</span>\n      </div>\n    </div>\n    <div id=\"auto-send-status\" style=\"font-size: 12px; color: var(--text-muted);\">\n      自動送信は本日19:00に実施予定\n    </div>\n  </div>\n\n  <!-- メインコンテンツ -->\n  <div class=\"scr-1798004863422__content-wrapper\">\n    <!-- 左パネル：生徒一覧 -->\n    <div class=\"scr-1798004863422__left-panel\">\n      <h3 class=\"scr-1798004863422__section-title\">担当生徒</h3>\n      <div class=\"scr-1798004863422__student-list\" data-testid=\"student-list\">\n        <!-- JavaScript で生成 -->\n      </div>\n    </div>\n\n    <!-- 右パネル：作業領域 -->\n    <div class=\"scr-1798004863422__right-panel\">\n      <!-- 定型文選択セクション -->\n      <div class=\"scr-1798004863422__content-section\">\n        <div class=\"scr-1798004863422__subsection\">\n          <label class=\"scr-1798004863422__subsection-label\">定型文を選ぶ（必要なときだけ修正します）</label>\n          <div class=\"scr-1798004863422__template-buttons\" id=\"template-options\">\n            <!-- JavaScript で生成 -->\n          </div>\n        </div>\n      </div>\n\n      <!-- ひとこと入力セクション -->\n      <div class=\"scr-1798004863422__content-section\">\n        <div class=\"scr-1798004863422__subsection\">\n          <label class=\"scr-1798004863422__subsection-label\">ひとこと入力欄</label>\n          <textarea class=\"scr-1798004863422__input-textarea\" id=\"message-input\" placeholder=\"定型文を選ぶか、直接入力してください\" data-testid=\"message-input\"></textarea>\n        </div>\n      </div>\n\n      <!-- 内容確認セクション -->\n      <div class=\"scr-1798004863422__content-section\">\n        <div class=\"scr-1798004863422__subsection\">\n          <label class=\"scr-1798004863422__subsection-label\">送信前の内容確認</label>\n          <div class=\"scr-1798004863422__preview-box\" id=\"preview-box\">\n            <div class=\"scr-1798004863422__preview-empty\">ひとことを入力してください</div>\n          </div>\n        </div>\n        <div class=\"scr-1798004863422__action-buttons\">\n          <button class=\"scr-1798004863422__action-btn scr-1798004863422__action-btn--secondary\" id=\"btn-cancel\">キャンセル</button>\n          <button class=\"scr-1798004863422__action-btn scr-1798004863422__action-btn--primary\" id=\"btn-confirm\">確認済みにする</button>\n        </div>\n      </div>\n\n      <!-- 警告表示（未送信がある場合） -->\n      <div id=\"unsent-warning\" class=\"scr-1798004863422__warning-box\" style=\"display: none;\">\n        <div class=\"scr-1798004863422__warning-title\">⚠ 未送信のまま残った項目があります</div>\n        <div class=\"scr-1798004863422__warning-content\">\n          確認済みにしていない生徒がいます。本日終了時の自動送信時刻までに確認してください。\n        </div>\n      </div>\n\n      <!-- 空状態 -->\n      <div class=\"scr-1798004863422__empty-state\" id=\"empty-state\">\n        生徒を選んでください\n      </div>\n    </div>\n  </div>\n",
+      "panelRoot": "<div data-aivic-panel=\"scr-1798004863422\">",
+      "initJs": "function(container, apiUrl, tables) {\n  const templates = [\n    '本日も楽しく学習できました！',\n    '集中力がとても良かったです。',\n    'やや消極的でしたが、質問は多かったです。',\n    'わからないことも素直に質問できていました。'\n  ];\n\n  let currentStudentId = null;\n  let selectedTemplate = null;\n  let students = [];\n  let messagesData = [];\n\n  function initializeStudents() {\n    // テーブルデータを取得\n    messagesData = window.aivicApi.list('授業後ひとこと');\n\n    // サンプルデータ\n    students = [\n      {\n        id: 'student-1',\n        name: '山田太郎',\n        status: 'unsent',\n        message: ''\n      },\n      {\n        id: 'student-2',\n        name: '田中花子',\n        status: 'unsent',\n        message: ''\n      },\n      {\n        id: 'student-3',\n        name: '佐藤次郎',\n        status: 'sent',\n        message: '本日も楽しく学習できました！'\n      }\n    ];\n\n    renderStudentList();\n    updateStatusBar();\n  }\n\n  function renderStudentList() {\n    const listContainer = container.querySelector('[data-testid=\"student-list\"]');\n    listContainer.innerHTML = '';\n    \n    students.sort((a, b) => {\n      const statusOrder = { 'unsent': 0, 'sent': 1 };\n      return statusOrder[a.status] - statusOrder[b.status];\n    });\n\n    students.forEach(student => {\n      const item = document.createElement('div');\n      item.className = 'scr-1798004863422__student-item ' + student.status;\n      item.innerHTML = `\n        <div class=\"scr-1798004863422__student-name\">${student.name}</div>\n        <div class=\"scr-1798004863422__student-status\">${student.status === 'sent' ? '送信済み' : '未送信'}</div>\n      `;\n      item.addEventListener('click', () => selectStudent(student.id));\n      listContainer.appendChild(item);\n    });\n  }\n\n  function selectStudent(studentId) {\n    currentStudentId = studentId;\n    selectedTemplate = null;\n    updateActiveStudent();\n    renderWorkArea();\n  }\n\n  function updateActiveStudent() {\n    const items = container.querySelectorAll('.scr-1798004863422__student-item');\n    items.forEach((item, index) => {\n      item.classList.toggle('active', students[index].id === currentStudentId);\n    });\n  }\n\n  function renderWorkArea() {\n    const currentStudent = students.find(s => s.id === currentStudentId);\n    const emptyState = container.querySelector('#empty-state');\n    const contentSections = container.querySelectorAll('.scr-1798004863422__content-section');\n\n    if (!currentStudent) {\n      emptyState.style.display = 'flex';\n      contentSections.forEach(s => s.style.display = 'none');\n      return;\n    }\n\n    emptyState.style.display = 'none';\n    contentSections.forEach(s => s.style.display = 'block');\n\n    // テンプレート選択\n    const templateContainer = container.querySelector('#template-options');\n    templateContainer.innerHTML = '';\n    templates.forEach(template => {\n      const btn = document.createElement('button');\n      btn.className = 'scr-1798004863422__button';\n      btn.textContent = template;\n      btn.addEventListener('click', () => selectTemplate(template, btn));\n      if (selectedTemplate === template) btn.classList.add('selected');\n      templateContainer.appendChild(btn);\n    });\n\n    // メッセージ入力\n    const messageInput = container.querySelector('#message-input');\n    messageInput.value = currentStudent.message;\n    messageInput.addEventListener('input', updatePreview);\n\n    // プレビュー更新\n    updatePreview();\n  }\n\n  function selectTemplate(templateText, button) {\n    selectedTemplate = templateText;\n    container.querySelector('#message-input').value = templateText;\n    container.querySelectorAll('#template-options .scr-1798004863422__button').forEach(b => {\n      b.classList.remove('selected');\n    });\n    button.classList.add('selected');\n    updatePreview();\n  }\n\n  function updatePreview() {\n    const message = container.querySelector('#message-input').value;\n    const previewBox = container.querySelector('#preview-box');\n    if (message.trim()) {\n      previewBox.textContent = message;\n    } else {\n      previewBox.innerHTML = '<div class=\"scr-1798004863422__preview-empty\">ひとことを入力してください</div>';\n    }\n  }\n\n  function handleConfirm() {\n    const currentStudent = students.find(s => s.id === currentStudentId);\n    const message = container.querySelector('#message-input').value;\n    if (currentStudent && message.trim()) {\n      currentStudent.message = message;\n      currentStudent.status = 'sent';\n      renderStudentList();\n      updateStatusBar();\n      currentStudentId = null;\n      renderWorkArea();\n      console.log('Message sent for', currentStudent.name, ':', message);\n    } else {\n      alert('メッセージを入力してください');\n    }\n  }\n\n  function handleCancel() {\n    currentStudentId = null;\n    renderWorkArea();\n    updateStatusBar();\n  }\n\n  function updateStatusBar() {\n    const unsentCount = students.filter(s => s.status === 'unsent').length;\n    container.querySelector('#unsent-count').textContent = unsentCount;\n    const warning = container.querySelector('#unsent-warning');\n    if (unsentCount > 0) {\n      warning.style.display = 'block';\n    } else {\n      warning.style.display = 'none';\n    }\n  }\n\n  container.querySelector('#btn-confirm').addEventListener('click', handleConfirm);\n  container.querySelector('#btn-cancel').addEventListener('click', handleCancel);\n\n  initializeStudents();\n}",
+      "method": "ai"
+    }
+  ],
+  "tableDefinitions": [
+    {
+      "tableName": "講師",
+      "purpose": "アルバイト講師（大学生）1人を表し、担当可能な振替授業の空き枠と担当生徒の情報を保護者連絡・振替調整に用いる",
+      "columns": [
+        {
+          "name": "講師ID",
+          "type": "uuid",
+          "required": true,
+          "description": "講師を一意に識別するID 参照先: 利用者プロフィール"
+        },
+        {
+          "name": "氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "講師の氏名"
+        },
+        {
+          "name": "連絡先",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "講師へ振替授業の日時や内容を通知する連絡先"
+        },
+        {
+          "name": "担当可能教科",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "担当できる教科の名称"
+        },
+        {
+          "name": "在籍状況",
+          "type": "boolean",
+          "required": true,
+          "description": "現在アルバイト講師として在籍しているかどうか"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成した人のID 参照先: 利用者プロフィール"
+        }
+      ]
+    },
+    {
+      "tableName": "前回の様子・保護者への伝達内容",
+      "purpose": "在籍生徒ごとに、前回授業の様子と保護者へ伝えた内容を記録し、授業当日の朝に講師が確認できるようにする",
+      "columns": [
+        {
+          "name": "前回の様子・伝達ID",
+          "type": "uuid",
+          "required": true,
+          "description": "このレコードを一意に識別するID"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "対象の在籍生徒を指す。参照先: 生徒"
+        },
+        {
+          "name": "授業日",
+          "type": "timestamp",
+          "required": true,
+          "description": "前回授業を行った日時"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": false,
+          "description": "前回授業を担当した講師を指す。参照先: 講師"
+        },
+        {
+          "name": "授業の様子",
+          "type": "text",
+          "required": true,
+          "description": "前回授業の理解度や取り組みの様子を講師が記録する本文"
+        },
+        {
+          "name": "保護者への伝達内容",
+          "type": "text",
+          "required": false,
+          "description": "保護者へ伝えた、または伝える予定の内容"
+        },
+        {
+          "name": "保護者への伝達日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "保護者へ内容を伝えた日時。未伝達なら空欄"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成した人を指す。参照先: 利用者プロフィール"
+        }
+      ]
+    },
+    {
+      "tableName": "担当生徒の欠席・振替変動",
+      "purpose": "授業当日の朝にアルバイト講師が担当生徒の欠席・振替変動を確認できるよう、担当生徒ごとの当日の欠席・振替の変動を記録する",
+      "columns": [
+        {
+          "name": "変動ID",
+          "type": "uuid",
+          "required": true,
+          "description": "担当生徒の欠席・振替変動を一意に識別するID"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "変動が発生した在籍生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": true,
+          "description": "変動のある授業を担当する講師を指すID 参照先: 講師"
+        },
+        {
+          "name": "対象日",
+          "type": "timestamp",
+          "required": true,
+          "description": "欠席または振替の変動が発生する授業の日付"
+        },
+        {
+          "name": "変動の種類",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "欠席または振替のいずれかを表す区分"
+        },
+        {
+          "name": "元の授業日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "変動前に予定されていた授業の日時"
+        },
+        {
+          "name": "振替後の授業日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "振替が確定した場合の授業の日時 参照先: 振替授業"
+        },
+        {
+          "name": "変動の内容メモ",
+          "type": "text",
+          "required": false,
+          "description": "欠席理由や振替の経緯など、講師が授業前に把握しておく補足内容"
+        },
+        {
+          "name": "確認済みフラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "講師が当日の朝に変動を確認したかを示すフラグ"
+        },
+        {
+          "name": "確認日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "講師が変動を確認した日時"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この変動の記録が作成された日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この変動の記録が最後に更新された日時"
+        }
+      ]
+    },
+    {
+      "tableName": "授業予定",
+      "purpose": "講師が担当する授業の予定を1件ずつ管理し、担当生徒の前回の様子確認や授業後ひとことの紐付け、振替授業の反映先として使う",
+      "columns": [
+        {
+          "name": "授業予定ID",
+          "type": "uuid",
+          "required": true,
+          "description": "授業予定を一意に識別するID"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この授業を担当する講師を指すID 参照先: 講師"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この授業を受ける生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "授業開始日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "授業の開始日時"
+        },
+        {
+          "name": "授業終了日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "授業の終了日時"
+        },
+        {
+          "name": "授業区分",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "通常授業・振替授業・体験授業のいずれかを表す区分"
+        },
+        {
+          "name": "振替授業ID",
+          "type": "uuid",
+          "required": false,
+          "description": "この予定が振替授業として反映された場合の対応ID 参照先: 振替授業"
+        },
+        {
+          "name": "予定反映状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "担当講師の予定への反映状態 未反映・反映済みのいずれか"
+        },
+        {
+          "name": "講師確認日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "講師が前日までに授業予定の内容を確認した日時 未確認の間は空欄"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この授業予定を登録した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "この授業予定を最後に更新した日時"
+        }
+      ]
+    },
+    {
+      "tableName": "授業後ひとこと",
+      "purpose": "授業後に講師が担当生徒の子どものひとことを記録し、講師確認を経て保護者へLINE送信するまでの状態を管理する",
+      "columns": [
+        {
+          "name": "授業後ひとことID",
+          "type": "uuid",
+          "required": true,
+          "description": "授業後ひとこと1件を一意に識別するID"
+        },
+        {
+          "name": "授業予定ID",
+          "type": "uuid",
+          "required": true,
+          "description": "このひとことが紐づく授業予定を指すID 参照先: 授業予定"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "ひとことの対象となる担当生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "講師ID",
+          "type": "uuid",
+          "required": true,
+          "description": "ひとことを記録した担当講師を指すID 参照先: 講師"
+        },
+        {
+          "name": "ひとこと内容",
+          "type": "text",
+          "required": true,
+          "description": "授業後の子どもの様子をまとめた保護者へ届けるひとこと本文"
+        },
+        {
+          "name": "講師確認状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "講師が内容を確認したかを示す 選択肢: 未確認 確認済み"
+        },
+        {
+          "name": "講師確認日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "講師がひとことを確認済みにした日時"
+        },
+        {
+          "name": "送信状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "保護者へのLINE送信の状態 選択肢: 未送信 送信済み 送信不可"
+        },
+        {
+          "name": "送信日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "保護者へのLINE送信が完了した日時"
+        },
+        {
+          "name": "送信不可理由",
+          "type": "text",
+          "required": false,
+          "description": "送信できなかった場合の理由を塾長が確認できるよう記録する"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "ひとことを入力した人を指すID 参照先: 利用者プロフィール"
+        }
+      ]
+    },
+    {
+      "tableName": "ひとこと送信記録",
+      "purpose": "授業後に講師が記録した子どものひとことを担当生徒の保護者へLINE送信し、送信状況を塾長が確認できるようにする",
+      "columns": [
+        {
+          "name": "ひとこと送信記録ID",
+          "type": "uuid",
+          "required": true,
+          "description": "このひとこと送信記録の一意なID"
+        },
+        {
+          "name": "授業後ひとことID",
+          "type": "uuid",
+          "required": true,
+          "description": "送信対象の授業後ひとこと。参照先: 授業後ひとこと"
+        },
+        {
+          "name": "送信先保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "ひとこと送信先の保護者。参照先: 保護者"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "このレコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "このレコードを最後に更新した日時"
+        }
+      ]
+    },
+    {
+      "tableName": "授業前の声かけメモ",
+      "purpose": "アルバイト講師が授業直前に担当生徒の前回の様子と保護者への伝達内容を確認した上で、今日の声かけや注意点を一言書き留めて担当生徒と紐付けて保存するための記録",
+      "columns": [
+        {
+          "name": "授業前の声かけメモID",
+          "type": "uuid",
+          "required": true,
+          "description": "授業前の声かけメモを一意に識別するID"
+        },
+        {
+          "name": "担当生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この声かけメモが紐付く担当生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": true,
+          "description": "声かけメモを書き留めた担当講師を指すID 参照先: 講師"
+        },
+        {
+          "name": "対象授業予定ID",
+          "type": "uuid",
+          "required": true,
+          "description": "声かけメモの対象となる授業予定を指すID 参照先: 授業予定"
+        },
+        {
+          "name": "前回の様子確認済み",
+          "type": "boolean",
+          "required": true,
+          "description": "授業直前に担当生徒の前回の様子と保護者への伝達内容を確認し終えたかどうか"
+        },
+        {
+          "name": "今日の声かけ・注意点",
+          "type": "text",
+          "required": true,
+          "description": "授業当日に行う声かけや注意点を書き留めた一言 空の場合は保存しない"
+        },
+        {
+          "name": "記録日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "声かけメモを書き留めて保存した日時"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "このレコードが作成された日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "このレコードが最後に更新された日時"
+        },
+        {
+          "name": "作成者",
+          "type": "uuid",
+          "required": true,
+          "description": "声かけメモを作成した利用者を指すID 参照先: 利用者プロフィール"
+        }
+      ]
+    }
+  ],
+  "presetSeedData": {
+    "講師": [
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "佐藤美咲",
+        "連絡先": "misaki.sato@example.com",
+        "担当可能教科": "算数・国語",
+        "在籍状況": true,
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-22 18:40:00",
+        "作成者": "rec-000"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "田中太郎",
+        "連絡先": "tanaka.taro@example.com",
+        "担当可能教科": "英語（中学）",
+        "在籍状況": true,
+        "作成日時": "2026-12-16 10:30:00",
+        "更新日時": "2026-12-22 18:45:00",
+        "作成者": "rec-001"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "鈴木花子",
+        "連絡先": "misaki.sato@example.com",
+        "担当可能教科": "数学・英語",
+        "在籍状況": false,
+        "作成日時": "2026-11-20 10:15:00",
+        "更新日時": "2026-12-22 18:40:00",
+        "作成者": "利用者プロフィール"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "佐藤大輝",
+        "連絡先": "090-4821-5637",
+        "担当可能教科": "数学",
+        "在籍状況": true,
+        "作成日時": "2026-12-22 18:40:00",
+        "更新日時": "2026-12-22 18:40:00",
+        "作成者": "rec-001"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "田中太郎",
+        "連絡先": "tanaka.taro@example.com / 090-1234-5678",
+        "担当可能教科": "理科",
+        "在籍状況": true,
+        "作成日時": "2026-12-16 10:30:00",
+        "更新日時": "2026-12-22 18:45:00",
+        "作成者": "利用者プロフィール"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "高橋さくら",
+        "連絡先": "misaki.sato@example.com",
+        "担当可能教科": "国語",
+        "在籍状況": true,
+        "作成日時": "2026-12-10 10:00:00",
+        "更新日時": "2026-12-22 15:30:00",
+        "作成者": "rec-001"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "佐藤美咲",
+        "連絡先": "misaki.sato@example.com",
+        "担当可能教科": "数学、理科",
+        "在籍状況": true,
+        "作成日時": "2026-11-18 10:15:00",
+        "更新日時": "2026-12-20 18:42:00",
+        "作成者": "rec-000"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "佐藤大翔",
+        "連絡先": "sato.hiroto@example.com",
+        "担当可能教科": "算数",
+        "在籍状況": true,
+        "作成日時": "2026-12-09 10:15:00",
+        "更新日時": "2026-12-22 16:40:00",
+        "作成者": "rec-000"
+      },
+      {
+        "講師ID": "rec-001",
+        "参照先": "利用者プロフィール",
+        "氏名": "田中太郎",
+        "連絡先": "tanaka.taro@example.jp",
+        "担当可能教科": "算数・数学",
+        "在籍状況": true,
+        "作成日時": "2026-12-20 10:15:00",
+        "更新日時": "2026-12-22 18:40:00",
+        "作成者": "利用者プロフィール"
+      }
+    ],
+    "前回の様子・保護者への伝達内容": [
+      {
+        "前回の様子・伝達ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-19 17:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "分数の通分と約分の単元で理解が進んだ。計算ミスは減り、自力で解き切る場面が増えた。",
+        "保護者への伝達内容(text):": "通分・約分の理解が進み、計算問題を自力で解けるようになったことを伝達済み。次回は文章題に取り組む予定。",
+        "保護者への伝達日時(timestamp)": "2026-12-20 19:30:00",
+        "作成日時(timestamp)": "2026-12-19 21:00:00",
+        "更新日時(timestamp)": "2026-12-20 19:30:00",
+        "作成者ID(uuid)": "rec-001",
+        "状態": "授業後メモ送付済み"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-002",
+        "生徒ID(uuid)": "rec-002",
+        "授業日(timestamp)": "2026-12-20 17:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "一次方程式の計算で符号ミスが目立つ。途中式は丁寧に書けている。",
+        "保護者への伝達内容(text)": "計算途中の符号ミスが目立つため、途中式の確認を習慣づける方針を伝える予定。",
+        "保護者への伝達日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-20 18:10:00",
+        "更新日時(timestamp)": "2026-12-22 18:30:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-003",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "体験授業で中学2年の計算単元を実施。途中式の書き方は丁寧だが、分数の計算で時間を要した。",
+        "保護者への伝達内容(text)": "体験授業の様子と今後の学習方針を説明し、入塾の希望を確認中。",
+        "保護者への伝達日時(timestamp)": "2026-12-22 19:30:00",
+        "作成日時(timestamp)": "2026-12-20 18:00:00",
+        "更新日時(timestamp)": "2026-12-22 19:30:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-004",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "分数の通分でつまずき。振替の日程を調整中。",
+        "保護者への伝達内容(text)": "振替日程の候補を連絡予定。",
+        "保護者への伝達日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-20 16:45:00",
+        "更新日時(timestamp)": "2026-12-22 18:40:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-005",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "英語の過去形の理解が進んだ。宿題の提出も良好。",
+        "保護者への伝達内容(text)": "振替授業の日程が確定したことを連絡。",
+        "保護者への伝達日時(timestamp)": "2026-12-21 19:00:00",
+        "作成日時(timestamp)": "2026-12-20 17:30:00",
+        "更新日時(timestamp)": "2026-12-21 19:05:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-006",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "初回授業。算数の計算問題は落ち着いて取り組めていた。図形の問題は補助線を引く練習が必要。",
+        "保護者への伝達内容(text)": "",
+        "保護者への伝達日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-20 17:10:00",
+        "更新日時(timestamp)": "2026-12-22 18:40:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-007",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "漢字の読み書きに集中して取り組み、時間内に全問解答。音読も丁寧で姿勢が良い。",
+        "保護者への伝達内容(text)": "授業中の取り組み姿勢が大変良く、漢字練習にも集中できていたことを伝えて褒めた。",
+        "保護者への伝達日時(timestamp)": "2026-12-21 19:00:00",
+        "作成日時(timestamp)": "2026-12-20 18:30:00",
+        "更新日時(timestamp)": "2026-12-21 19:00:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-008",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "中学2年理科「電流と磁界」。回路図の読み取りは安定。電磁誘導の問題で式の立て方に迷いが見られたが、ヒントで自力解答できた。",
+        "保護者への伝達内容(text)": "電流と磁界の単元は理解が進んでいます。電磁誘導の計算は次回も復習予定です。",
+        "保護者への伝達日時(timestamp)": "2026-12-21 19:30:00",
+        "作成日時(timestamp)": "2026-12-20 18:10:00",
+        "更新日時(timestamp)": "2026-12-21 19:30:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-009",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 17:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "担当交代後初回。新しい講師に緊張気味だったが、途中から質問が増えた。",
+        "保護者への伝達内容(text)": "担当交代後の初回授業の様子を伝える予定。",
+        "保護者への伝達日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-22 18:50:00",
+        "更新日時(timestamp)": "2026-12-22 18:50:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "前回の様子・伝達ID(uuid)": "rec-010",
+        "生徒ID(uuid)": "rec-001",
+        "授業日(timestamp)": "2026-12-20 16:00:00",
+        "担当講師ID(uuid)": "rec-001",
+        "授業の様子(text)": "二次方程式の解の公式の練習で、解の個数の判別に質問あり。計算は正確だが判別式の意味の理解が曖昧。講師が回答を保留し、次回までに整理して説明する予定。",
+        "保護者への伝達内容(text)": "判別式の質問への回答を次回授業で行う旨を伝える予定。",
+        "保護者への伝達日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-20 18:30:00",
+        "更新日時(timestamp)": "2026-12-22 18:45:00",
+        "作成者ID(uuid)": "rec-001",
+        "状態": "対応保留"
+      }
+    ],
+    "担当生徒の欠席・振替変動": [
+      {
+        "変動ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-003",
+        "担当講師ID(uuid)": "rec-002",
+        "対象日(timestamp)": "2026-12-23 16:30:00",
+        "変動の種類(varchar(100))": "振替",
+        "元の授業日時(timestamp)": "2026-12-23 16:30:00",
+        "振替後の授業日時(timestamp)": "2026-12-27 17:00:00",
+        "変動の内容メモ(text)": "体調不良による欠席。振替で12/27 17:00に実施。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-22 19:20:00",
+        "更新日時(timestamp)": "2026-12-22 19:20:00"
+      },
+      {
+        "変動ID(uuid)": "rec-002",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-24 17:00:00",
+        "変動の種類(varchar(100))": "欠席",
+        "元の授業日時(timestamp)": "2026-12-24 17:00:00",
+        "振替後の授業日時(timestamp)": "",
+        "変動の内容メモ(text)": "当日朝に急な体調不良の連絡あり。中学2年数学。振替日程を調整中。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-23 08:30:00",
+        "更新日時(timestamp)": "2026-12-23 08:30:00"
+      },
+      {
+        "変動ID(uuid)": "rec-003",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-23 17:00:00",
+        "変動の種類(varchar(100))": "欠席",
+        "元の授業日時(timestamp)": "2026-12-16 17:00:00",
+        "振替後の授業日時(timestamp)": "",
+        "変動の内容メモ(text)": "保護者より先週の欠席分の振替希望あり。日程未定。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-22 18:50:00",
+        "更新日時(timestamp)": "2026-12-22 18:50:00"
+      },
+      {
+        "変動ID(uuid)": "rec-004",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-25 17:00:00",
+        "変動の種類(varchar(100))": "欠席",
+        "元の授業日時(timestamp)": "2026-12-25 17:00:00",
+        "振替後の授業日時(timestamp)": "2026-12-27 17:00:00",
+        "変動の内容メモ(text)": "中学3年生。部活動の大会と授業が重なり欠席。振替日時確定済み。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-23 09:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "変動ID(uuid)": "rec-005",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-25 17:00:00",
+        "変動の種類(varchar(100))": "欠席",
+        "元の授業日時(timestamp)": "2026-12-25 17:00:00",
+        "振替後の授業日時(timestamp)": "2026-12-27 17:00:00",
+        "変動の内容メモ(text)": "家族旅行のため欠席。事前連絡あり。振替後の日時を要確認。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-22 19:10:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "変動ID(uuid)": "rec-006",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-24 17:00:00",
+        "変動の種類(varchar(100))": "振替",
+        "元の授業日時(timestamp)": "2026-12-22 17:00:00",
+        "振替後の授業日時(timestamp)": "2026-12-24 17:00:00",
+        "変動の内容メモ(text)": "体験授業の振替確定。保護者へ案内送付済み。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-22 18:30:00",
+        "更新日時(timestamp)": "2026-12-23 09:15:00"
+      },
+      {
+        "変動ID(uuid)": "rec-007",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-22 16:00:00",
+        "変動の種類(varchar(100))": "欠席",
+        "元の授業日時(timestamp)": "2026-12-22 16:00:00",
+        "振替後の授業日時(timestamp)": "2026-12-24 16:00:00",
+        "変動の内容メモ(text)": "家族の用事で欠席。振替は12/24に確定。国語の漢字練習を事前に共有。",
+        "確認済みフラグ(boolean)": true,
+        "確認日時(timestamp)": "2026-12-23 08:45:00",
+        "作成日時(timestamp)": "2026-12-22 18:20:00",
+        "更新日時(timestamp)": "2026-12-23 08:45:00"
+      },
+      {
+        "変動ID(uuid)": "rec-008",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-24 17:00:00",
+        "変動の種類(varchar(100))": "欠席",
+        "元の授業日時(timestamp)": "2026-12-24 17:00:00",
+        "振替後の授業日時(timestamp)": "",
+        "変動の内容メモ(text)": "欠席理由の連絡が曖昧（体調不良か家庭都合か未確認）。振替可否を保留中。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-23 09:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "変動ID(uuid)": "rec-009",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-18 00:00:00",
+        "変動の種類(varchar(100))": "振替",
+        "元の授業日時(timestamp)": "2026-12-18 17:00:00",
+        "振替後の授業日時(timestamp)": "2026-12-19 17:00:00",
+        "変動の内容メモ(text)": "インフルエンザ様症状で当日欠席。振替で12/19に実施。",
+        "確認済みフラグ(boolean)": true,
+        "確認日時(timestamp)": "2026-12-19 08:30:00",
+        "作成日時(timestamp)": "2026-12-17 14:20:00",
+        "更新日時(timestamp)": "2026-12-20 19:30:00"
+      },
+      {
+        "変動ID(uuid)": "rec-010",
+        "生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象日(timestamp)": "2026-12-23 17:00:00",
+        "変動の種類(varchar(100))": "振替",
+        "元の授業日時(timestamp)": "2026-12-23 17:00:00",
+        "振替後の授業日時(timestamp)": "",
+        "変動の内容メモ(text)": "保護者より振替希望の連絡あり。学校行事のため元の時間は不可。候補日時は未確定。",
+        "確認済みフラグ(boolean)": false,
+        "確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-23 08:20:00",
+        "更新日時(timestamp)": "2026-12-23 08:20:00"
+      }
+    ],
+    "授業予定": [
+      {
+        "授業予定ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 16:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 17:30:00",
+        "授業区分(varchar(100))": "通常授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "反映済み",
+        "講師確認日時(timestamp)": "2026-12-23 09:20:00",
+        "作成日時(timestamp)": "2026-12-16 10:30:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-002",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 17:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 18:00:00",
+        "授業区分(varchar(100))": "振替授業",
+        "振替授業ID(uuid)": "rec-001",
+        "予定反映状態(varchar(100))": "反映済み",
+        "講師確認日時(timestamp)": "2026-12-23 09:00:00",
+        "作成日時(timestamp)": "2026-12-20 10:00:00",
+        "更新日時(timestamp)": "2026-12-23 09:00:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-003",
+        "担当講師ID(uuid)": "rec-002",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-26 17:00:00",
+        "授業終了日時(timestamp)": "2026-12-26 18:00:00",
+        "授業区分(varchar(100))": "体験授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "未反映",
+        "講師確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-16 10:30:00",
+        "更新日時(timestamp)": "2026-12-22 18:45:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-004",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 16:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 17:30:00",
+        "授業区分(varchar(100))": "通常授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "未反映",
+        "講師確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-21 14:20:00",
+        "更新日時(timestamp)": "2026-12-23 10:05:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-005",
+        "担当講師ID(uuid)": "rec-003",
+        "生徒ID(uuid)": "rec-004",
+        "授業開始日時(timestamp)": "2026-12-27 17:00:00",
+        "授業終了日時(timestamp)": "2026-12-27 18:30:00",
+        "授業区分(varchar(100))": "振替授業",
+        "振替授業ID(uuid)": "rec-002",
+        "予定反映状態(varchar(100))": "未反映",
+        "講師確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-22 19:10:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-006",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 16:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 17:00:00",
+        "授業区分(varchar(100))": "体験授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "反映済み",
+        "講師確認日時(timestamp)": "2026-12-23 09:20:00",
+        "作成日時(timestamp)": "2026-12-18 14:10:00",
+        "更新日時(timestamp)": "2026-12-22 18:45:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-007",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 17:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 18:30:00",
+        "授業区分(varchar(100))": "通常授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "反映済み",
+        "講師確認日時(timestamp)": "2026-12-23 09:20:00",
+        "作成日時(timestamp)": "2026-12-19 21:10:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-008",
+        "担当講師ID(uuid)": "rec-002",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-25 17:00:00",
+        "授業終了日時(timestamp)": "2026-12-25 18:30:00",
+        "授業区分(varchar(100))": "通常授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "反映済み",
+        "講師確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-16 10:30:00",
+        "更新日時(timestamp)": "2026-12-22 18:45:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-009",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 16:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 17:00:00",
+        "授業区分(varchar(100))": "振替授業",
+        "振替授業ID(uuid)": "rec-001",
+        "予定反映状態(varchar(100))": "反映済み",
+        "講師確認日時(timestamp)": "2026-12-23 09:20:00",
+        "作成日時(timestamp)": "2026-12-20 14:10:00",
+        "更新日時(timestamp)": "2026-12-22 18:30:00"
+      },
+      {
+        "授業予定ID(uuid)": "rec-010",
+        "担当講師ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "授業開始日時(timestamp)": "2026-12-24 17:00:00",
+        "授業終了日時(timestamp)": "2026-12-24 18:30:00",
+        "授業区分(varchar(100))": "通常授業",
+        "振替授業ID(uuid)": "",
+        "予定反映状態(varchar(100))": "未反映",
+        "講師確認日時(timestamp)": "",
+        "作成日時(timestamp)": "2026-12-20 14:20:00",
+        "更新日時(timestamp)": "2026-12-22 18:50:00"
+      }
+    ],
+    "授業後ひとこと": [
+      {
+        "授業後ひとことID(uuid)": "rec-001",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "分数の約分で計算ミスが減り、自力で解き切る場面が増えた。次回は文章題に取り組む予定。",
+        "講師確認状態(varchar(100))": "確認済み",
+        "講師確認日時(timestamp)": "2026-12-22 19:10:00",
+        "送信状態(varchar(100))": "未送信",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 18:50:00",
+        "更新日時(timestamp)": "2026-12-22 19:10:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-002",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-003",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "英語の現在完了の単元で、経験用法の文を自分で組み立てられた。発音練習にも積極的に取り組んでいた。",
+        "講師確認状態(varchar(100))": "未確認",
+        "講師確認日時(timestamp)": "",
+        "送信状態(varchar(100))": "未送信",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 21:10:00",
+        "更新日時(timestamp)": "2026-12-22 21:10:00",
+        "作成者ID(uuid)": "rec-002"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-003",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "中学数学の一次方程式で計算が安定し、符号ミスも減った。",
+        "講師確認状態(varchar(100))": "確認済み",
+        "講師確認日時(timestamp)": "2026-12-22 18:50:00",
+        "送信状態(varchar(100))": "送信済み",
+        "送信日時(timestamp)": "2026-12-22 19:05:00",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 18:45:00",
+        "更新日時(timestamp)": "2026-12-22 19:05:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-004",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "国語の読解問題で要点をつかむ力が伸びている。",
+        "講師確認状態(varchar(100))": "確認済み",
+        "講師確認日時(timestamp)": "2026-12-22 18:30:00",
+        "送信状態(varchar(100))": "送信不可",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "保護者の連絡先が不明のため送信できず。塾長が確認予定。",
+        "作成日時(timestamp)": "2026-12-22 18:25:00",
+        "更新日時(timestamp)": "2026-12-22 18:30:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-005",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "欠席のため授業が振替になり、今回は算数の授業内容を振り返れていません。次回の授業で分数の計算に取り組む予定です。",
+        "講師確認状態(varchar(100))": "未確認",
+        "講師確認日時(timestamp)": "",
+        "送信状態(varchar(100))": "未送信",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "授業予定が振替となり紐づけ保留中。振替後の授業予定確定後に内容を確認し送信する。",
+        "作成日時(timestamp)": "2026-12-22 17:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:10:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-006",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "理科の実験で仮説を立てて考察する場面が増えた。次回は電流の単元を予習してくる予定。",
+        "講師確認状態(varchar(100))": "確認済み",
+        "講師確認日時(timestamp)": "2026-12-22 19:10:00",
+        "送信状態(varchar(100))": "未送信",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 18:50:00",
+        "更新日時(timestamp)": "2026-12-22 19:10:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-007",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "漢字の書き取りに集中して取り組めた。音読も声が大きくなってきた。",
+        "講師確認状態(varchar(100))": "未確認",
+        "講師確認日時(timestamp)": "",
+        "送信状態(varchar(100))": "未送信",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 17:50:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-008",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "方程式の文章題で立式が安定してきた。次回は関数に進む予定。",
+        "講師確認状態(varchar(100))": "確認済み",
+        "講師確認日時(timestamp)": "2026-12-22 18:50:00",
+        "送信状態(varchar(100))": "送信済み",
+        "送信日時(timestamp)": "2026-12-22 19:05:00",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 18:45:00",
+        "更新日時(timestamp)": "2026-12-22 19:05:00",
+        "作成者ID(uuid)": "rec-001"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-009",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "理科の実験で電流と電圧の関係を自分で考察できた。単元の復習課題にも前向きに取り組んでいた。",
+        "講師確認状態(varchar(100))": "未確認",
+        "講師確認日時(timestamp)": "",
+        "送信状態(varchar(100))": "未送信",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "",
+        "作成日時(timestamp)": "2026-12-22 17:30:00",
+        "更新日時(timestamp)": "2026-12-22 17:30:00",
+        "作成者ID(uuid)": "rec-004"
+      },
+      {
+        "授業後ひとことID(uuid)": "rec-010",
+        "授業予定ID(uuid)": "rec-001",
+        "生徒ID(uuid)": "rec-001",
+        "講師ID(uuid)": "rec-001",
+        "ひとこと内容(text)": "英語の過去形の問題で、時制の使い分けを自分で確認しながら解けていた。",
+        "講師確認状態(varchar(100))": "確認済み",
+        "講師確認日時(timestamp)": "2026-12-22 18:50:00",
+        "送信状態(varchar(100))": "送信不可",
+        "送信日時(timestamp)": "",
+        "送信不可理由(text)": "保護者連絡の文面に表現の確認が必要なため、塾長判断で送信を保留中。",
+        "作成日時(timestamp)": "2026-12-22 18:45:00",
+        "更新日時(timestamp)": "2026-12-22 18:55:00",
+        "作成者ID(uuid)": "rec-001"
+      }
+    ],
+    "ひとこと送信記録": [
+      {
+        "ひとこと送信記録ID(uuid)": "rec-001",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-22 19:05:00",
+        "更新日時(timestamp)": "2026-12-22 19:10:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-002",
+        "授業後ひとことID(uuid)": "rec-002",
+        "送信先保護者ID(uuid)": "rec-003",
+        "作成日時(timestamp)": "2026-12-22 17:20:00",
+        "更新日時(timestamp)": "2026-12-22 18:30:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-003",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-22 19:05:00",
+        "更新日時(timestamp)": "2026-12-22 19:05:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-004",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-22 17:30:00",
+        "更新日時(timestamp)": "2026-12-23 09:00:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-005",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-22 17:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:15:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-006",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-23 09:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-007",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-22 17:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:10:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-008",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-22 19:10:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      },
+      {
+        "ひとこと送信記録ID(uuid)": "rec-009",
+        "授業後ひとことID(uuid)": "rec-001",
+        "送信先保護者ID(uuid)": "rec-001",
+        "作成日時(timestamp)": "2026-12-23 09:20:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00"
+      }
+    ],
+    "授業前の声かけメモ": [
+      {
+        "授業前の声かけメモID(uuid)": "rec-001",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "通分・約分は定着。文章題に入るので、立式前に問題文の条件を一緒に確認する",
+        "記録日時(timestamp)": "2026-12-22 17:30:00",
+        "作成日時(timestamp)": "2026-12-22 17:30:00",
+        "更新日時(timestamp)": "2026-12-22 17:30:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-002",
+        "担当生徒ID(uuid)": "rec-002",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "一次方程式の符号ミスが多いため、途中式を一行ずつ確認するよう声かけ。保護者への伝達は予定のまま。",
+        "記録日時(timestamp)": "2026-12-23 16:20:00",
+        "作成日時(timestamp)": "2026-12-23 16:20:00",
+        "更新日時(timestamp)": "2026-12-23 16:20:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-003",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "前回の通分・約分の進歩を具体的に褒め、文章題へ移行する際は問題文を一文ずつ区切って読む習慣を促す。",
+        "記録日時(timestamp)": "2026-12-23 16:20:00",
+        "作成日時(timestamp)": "2026-12-23 16:20:00",
+        "更新日時(timestamp)": "2026-12-23 16:20:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-004",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-002",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "前回の通分・約分の理解を踏まえ、今日は文章題に挑戦することを目標に声かけ",
+        "記録日時(timestamp)": "2026-12-23 14:20:00",
+        "作成日時(timestamp)": "2026-12-23 14:20:00",
+        "更新日時(timestamp)": "2026-12-23 14:20:00",
+        "作成者(uuid)": "rec-002"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-005",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "図形の補助線を引く場面で手が止まりやすいので、まず円と三角形の関係を一緒に確認する。",
+        "記録日時(timestamp)": "2026-12-23 14:20:00",
+        "作成日時(timestamp)": "2026-12-23 14:20:00",
+        "更新日時(timestamp)": "2026-12-23 14:20:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-006",
+        "担当生徒ID(uuid)": "rec-003",
+        "担当講師ID(uuid)": "rec-002",
+        "対象授業予定ID(uuid)": "rec-004",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "観察記録は結果だけでなく気づきも書くよう声かけ。前回の保護者連絡は未入金のため対応保留",
+        "記録日時(timestamp)": "2026-12-23 16:20:00",
+        "作成日時(timestamp)": "2026-12-23 16:20:00",
+        "更新日時(timestamp)": "2026-12-23 16:25:00",
+        "作成者(uuid)": "rec-002"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-007",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": false,
+        "今日の声かけ・注意点(text)": "理科の実験単元。前回の通分・約分の理解を確認し、実験手順の確認を保護者へ連絡予定。",
+        "記録日時(timestamp)": "2026-12-23 09:20:00",
+        "作成日時(timestamp)": "2026-12-23 09:15:00",
+        "更新日時(timestamp)": "2026-12-23 09:20:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-008",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "文章題は式を立てる前に場面を絵や図で整理するよう声かけ。",
+        "記録日時(timestamp)": "2026-12-23 15:20:00",
+        "作成日時(timestamp)": "2026-12-23 15:20:00",
+        "更新日時(timestamp)": "2026-12-23 15:20:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-009",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-003",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "年号の語呂合わせを一問ずつ確認し、保護者へ伝えた暗記の進み具合を本人にも共有する。",
+        "記録日時(timestamp)": "2026-12-23 16:20:00",
+        "作成日時(timestamp)": "2026-12-23 16:20:00",
+        "更新日時(timestamp)": "2026-12-23 16:20:00",
+        "作成者(uuid)": "rec-001"
+      },
+      {
+        "授業前の声かけメモID(uuid)": "rec-010",
+        "担当生徒ID(uuid)": "rec-001",
+        "担当講師ID(uuid)": "rec-001",
+        "対象授業予定ID(uuid)": "rec-001",
+        "前回の様子確認済み(boolean)": true,
+        "今日の声かけ・注意点(text)": "集中が続きにくいので、漢字は短い区切りで声をかける。",
+        "記録日時(timestamp)": "2026-12-22 17:20:00",
+        "作成日時(timestamp)": "2026-12-22 17:20:00",
+        "更新日時(timestamp)": "2026-12-22 17:45:00",
+        "作成者(uuid)": "rec-001"
+      }
+    ]
+  },
+  "shellHtml": "<!doctype html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>匠塾管理 - 講師・保護者向け授業記録共有システム</title>\n<!--AIVIC_GLOBALS-->\n<style>\n:root {\n  --primary: #3a4a5c;\n  --primary-hover: #2c3a4a;\n  --bg-main: #eef0f2;\n  --bg-card: #f8f9fa;\n  --bg-sidebar: #e2e5e9;\n  --border: #c4cad2;\n  --text: #1e2630;\n  --text-muted: #5c6672;\n  --top-bar-bg: #2c3440;\n  --top-bar-border: #1e242d;\n  --top-bar-text: #e6eaf0;\n  --font-family: \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n  --radius-card: 2px;\n  --radius-control: 2px;\n  --shadow-card: 0 1px 0 rgba(30, 38, 48, 0.08);\n  --border-width: 1px;\n  --control-height: 34px;\n  --space-unit: 8px;\n  --motion-duration: 120ms;\n  --surface-texture: linear-gradient(0deg, rgba(30, 38, 48, 0.025) 1px, transparent 1px);\n  --surface-texture-size: 100% 24px;\n  --surface-texture-position: 0 0;\n}\n* { box-sizing: border-box; }\nhtml, body { margin: 0; height: 100%; }\nbody {\n  font-family: var(--font-family);\n  color: var(--text);\n  background-color: var(--bg-main);\n  background-image: var(--surface-texture);\n  background-size: var(--surface-texture-size);\n  background-position: var(--surface-texture-position);\n  font-size: 13px;\n  line-height: 1.5;\n}\n.shell { display: grid; grid-template-rows: auto 1fr; height: 100vh; }\n.top-bar {\n  display: flex; align-items: center; justify-content: space-between;\n  height: 44px; padding: 0 16px;\n  background: var(--top-bar-bg); color: var(--top-bar-text);\n  border-bottom: var(--border-width) solid var(--top-bar-border);\n}\n.brand { font-weight: 700; letter-spacing: 0.02em; }\n.brand small { font-weight: 400; color: var(--top-bar-text); opacity: 0.75; margin-left: 8px; }\n.user-area { display: flex; align-items: center; gap: var(--space-unit); }\n.avatar {\n  width: 28px; height: 28px; border-radius: 50%;\n  background: var(--primary); color: #fff;\n  display: inline-flex; align-items: center; justify-content: center;\n  font-weight: 700; font-size: 12px;\n}\n.user-area a { color: var(--top-bar-text); margin-left: 4px; }\n.body { display: grid; grid-template-columns: 200px 1fr; min-height: 0; }\n.sidebar {\n  background: var(--bg-sidebar);\n  border-right: var(--border-width) solid var(--border);\n  padding: 12px 0; overflow-y: auto;\n}\n.nav-title { font-size: 11px; color: var(--text-muted); padding: 4px 16px 8px; text-transform: uppercase; letter-spacing: 0.06em; }\n.nav-item {\n  display: block; padding: 8px 16px; cursor: pointer;\n  color: var(--text); border-left: 2px solid transparent;\n  transition: background var(--motion-duration);\n}\n.nav-item:hover { background: rgba(30, 38, 48, 0.06); }\n.nav-item.aivic-active { border-left-color: var(--primary); background: var(--bg-card); font-weight: 600; }\n.content-area { overflow-y: auto; padding: 16px 20px; min-width: 0; }\n.page-title { font-size: 16px; font-weight: 700; margin: 0 0 2px; }\n.page-subtitle { color: var(--text-muted); font-size: 12px; margin: 0 0 12px; }\n.card {\n  background: var(--bg-card); border: var(--border-width) solid var(--border);\n  border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 12px;\n}\n.btn {\n  height: var(--control-height); padding: 0 12px;\n  border: var(--border-width) solid var(--border); border-radius: var(--radius-control);\n  background: var(--bg-card); color: var(--text); cursor: pointer; font-family: inherit; font-size: 12px;\n}\n.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }\n.btn-primary:hover { background: var(--primary-hover); }\n.tag {\n  display: inline-block; padding: 1px 6px; border: var(--border-width) solid var(--border);\n  border-radius: var(--radius-control); font-size: 11px; color: var(--text-muted); background: var(--bg-card);\n}\ntable { width: 100%; border-collapse: collapse; background: var(--bg-card); }\nth, td { text-align: left; padding: 6px 8px; border-bottom: var(--border-width) solid var(--border); font-size: 12px; }\nth { color: var(--text-muted); font-weight: 600; background: var(--bg-main); }\n@media (max-width: 760px) {\n  .body { grid-template-columns: 1fr; }\n  .sidebar { border-right: none; border-bottom: var(--border-width) solid var(--border); display: flex; gap: 4px; overflow-x: auto; padding: 6px; }\n  .nav-title { display: none; }\n  .nav-item { white-space: nowrap; border-left: none; border-bottom: 2px solid transparent; }\n  .nav-item.aivic-active { border-bottom-color: var(--primary); }\n}\n</style>\n</head>\n<body>\n<div class=\"shell\">\n  <header class=\"top-bar\" data-aivic-shell-pattern=\"sidebar\" data-aivic-nav-position=\"left\" data-aivic-density=\"simple\">\n    <div class=\"brand\">匠塾管理<small>講師・保護者向け授業記録共有システム</small></div>\n    <div class=\"user-area\">\n      <span class=\"avatar\">U</span>\n      <span>ユーザー</span>\n      <a href=\"./login.html\">ログアウト</a>\n    </div>\n  </header>\n  <div class=\"body\">\n    <aside class=\"sidebar\">\n      <div class=\"nav-title\">業務メニュー</div>\n      <a class=\"nav-item\" data-aivic-nav=\"scr-1798004852097\" onclick=\"showScreen('scr-1798004852097')\">授業前の確認</a>\n      <a class=\"nav-item\" data-aivic-nav=\"scr-1798004863422\" onclick=\"showScreen('scr-1798004863422')\">授業後ひとこと送信</a>\n    </aside>\n    <main class=\"content-area\">\n      <div data-aivic-panel=\"scr-1798004852097\"></div>\n      <div data-aivic-panel=\"scr-1798004863422\"></div>\n    </main>\n  </div>\n</div>\n<!--AIVIC_RUNTIME-->\n</body>\n</html>",
+  "screenTaste": "事務的"
+}

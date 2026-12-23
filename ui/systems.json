@@ -1,0 +1,2037 @@
+[
+  {
+    "systemId": "itg-2",
+    "systemName": "体験授業・入塾フォローシステム",
+    "screens": [
+      {
+        "id": "scr-1798004219179",
+        "name": "体験授業フォロー画面",
+        "purpose": "体験授業の予定を確認し、前日の体験案内（流れ・持ち物・教室の様子）の自動送信対象と送付状況を一覧で確認・再送し、体験授業後のお礼と入塾案内を送付して状況を管理する。",
+        "items": [
+          "体験授業の予定一覧（日付・生徒・保護者）",
+          "前日の体験案内 送信対象一覧",
+          "体験案内の送付状況一覧（送信済み・未送信・失敗）",
+          "未送信・失敗分の再送ボタン",
+          "体験後のお礼・入塾案内の作成欄",
+          "体験後の案内の送信ボタン",
+          "体験後案内の送付状況一覧",
+          "体験授業の予定日の表示（前日判定結果）",
+          "利用者（保護者・生徒）の検索欄",
+          "入塾フォロー状態の表示"
+        ]
+      },
+      {
+        "id": "scr-1798004229552",
+        "name": "未対応事務一覧画面",
+        "purpose": "週末や夜に、保護者連絡・振替・体験後の案内・月謝確認などの未対応項目を一覧で確認し、今日対応する項目を選んで処理し、今日対応しない項目を次回へ持ち越す。月謝入金の確認、体験後の案内送信画面への移動、保護者連絡・振替の処理を含む。",
+        "items": [
+          "未対応項目一覧表",
+          "項目種別の絞り込み（保護者連絡・振替・体験後の案内・月謝確認）",
+          "今日対応する項目の選択チェックボックス",
+          "選択した項目を今日の対応へ進むボタン",
+          "今日対応しない項目を次回へ持ち越すボタン",
+          "保護者連絡・振替の処理ボタン",
+          "体験後の案内送信画面への移動ボタン",
+          "月謝入金確認画面への移動ボタン",
+          "月謝入金状況の表示（入金済み・未入金の一覧）",
+          "持ち越し項目一覧表"
+        ]
+      }
+    ],
+    "tableDefinitions": [
+      {
+        "tableName": "利用者プロフィール",
+        "purpose": "ログインして使う利用者（塾長・アルバイト講師・保護者など）の基本情報と役割を管理する",
+        "columns": [
+          {
+            "name": "利用者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "利用者を一意に識別するID"
+          },
+          {
+            "name": "氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "利用者の氏名"
+          },
+          {
+            "name": "役割",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "役割の名前のうちログインして使う役割（塾長（経営者本人）/アルバイト講師（大学生）/保護者/体験授業の生徒・保護者/在籍生徒（小学生・中学生））から選ぶ"
+          },
+          {
+            "name": "メールアドレス",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "連絡とログインに使うメールアドレス"
+          },
+          {
+            "name": "電話番号",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "緊急連絡や電話連絡に使う電話番号"
+          },
+          {
+            "name": "利用環境メモ",
+            "type": "text",
+            "required": false,
+            "description": "文字入力が難しい・手がふさがる・画面を長く見られないなどの利用上の制約を記録する"
+          },
+          {
+            "name": "有効フラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "利用者が現在利用可能かどうかを示す"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "レコードを作成した利用者の名前"
+          }
+        ]
+      },
+      {
+        "tableName": "保護者",
+        "purpose": "保護者の連絡先と、振替・欠席連絡の受付経路を管理する",
+        "columns": [
+          {
+            "name": "保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "保護者を一意に識別するID"
+          },
+          {
+            "name": "氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者の氏名"
+          },
+          {
+            "name": "連絡先電話番号",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "電話で連絡する際の番号"
+          },
+          {
+            "name": "LINE連絡先識別子",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "LINEで連絡する際の識別子"
+          },
+          {
+            "name": "主な連絡経路",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者が普段連絡してくる経路（LINE・電話・メモのいずれか）"
+          },
+          {
+            "name": "利用者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この保護者がログインして使う場合の利用者を指すID 参照先: 利用者プロフィール"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "連絡時の注意事項などの自由記述"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この保護者レコードが作成された日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この保護者レコードが最後に更新された日時"
+          },
+          {
+            "name": "作成者",
+            "type": "uuid",
+            "required": false,
+            "description": "このレコードを作成した利用者のID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "生徒",
+        "purpose": "在籍生徒（小学生・中学生）1人を1行で表し、保護者との紐付け、欠席・振替の対象、月謝入金の対象となる生徒の基本情報を管理する",
+        "columns": [
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "生徒を一意に識別する主キー"
+          },
+          {
+            "name": "生徒氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "生徒の氏名"
+          },
+          {
+            "name": "学年",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "生徒の学年（例: 小学3年, 中学1年）"
+          },
+          {
+            "name": "在籍区分",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "在籍生徒か体験授業の生徒かを示す区分"
+          },
+          {
+            "name": "保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "連絡の相手となる保護者を指す参照先: 保護者"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": false,
+            "description": "主に担当するアルバイト講師を指す参照先: 利用者プロフィール"
+          },
+          {
+            "name": "入塾日",
+            "type": "timestamp",
+            "required": false,
+            "description": "生徒が入塾した日時"
+          },
+          {
+            "name": "退塾日",
+            "type": "timestamp",
+            "required": false,
+            "description": "生徒が退塾した日時"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "生徒に関する補足情報"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この行を作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この行を最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この行を作成した人を指す参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "体験授業の生徒・保護者",
+        "purpose": "体験授業に参加する生徒と保護者の情報を管理し、体験後の案内や入塾・月謝入金の状況を追跡する",
+        "columns": [
+          {
+            "name": "体験生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "主キー"
+          },
+          {
+            "name": "生徒名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "体験授業を受ける生徒の氏名"
+          },
+          {
+            "name": "学年",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "生徒の学年（小学生・中学生の区分を含む）"
+          },
+          {
+            "name": "保護者名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "連絡を受ける保護者の氏名"
+          },
+          {
+            "name": "連絡先",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者への連絡先（電話番号またはLINE識別子）"
+          },
+          {
+            "name": "連絡経路",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "初回に塾が受け付けた連絡経路（LINE・電話・メモ）"
+          },
+          {
+            "name": "体験授業日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "体験授業の実施日時"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": false,
+            "description": "体験授業を担当する講師。参照先: 講師"
+          },
+          {
+            "name": "入塾状況",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "入塾の有無を示す区分（入塾済み・未入塾）"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "月謝入金ID",
+            "type": "uuid",
+            "required": false,
+            "description": "月謝入金を指す。参照先: 月謝入金"
+          }
+        ]
+      },
+      {
+        "tableName": "体験後の案内",
+        "purpose": "体験授業後の案内の送信状況を親子ごとに記録し、未送信の親子を未対応一覧に残すためのテーブル",
+        "columns": [
+          {
+            "name": "体験後案内ID",
+            "type": "uuid",
+            "required": true,
+            "description": "体験後の案内を一意に識別するID"
+          },
+          {
+            "name": "体験授業の生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "案内の対象となる体験授業の生徒を指すID。参照先: 体験授業の生徒・保護者"
+          },
+          {
+            "name": "保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "案内を受け取る保護者を指すID。参照先: 保護者"
+          },
+          {
+            "name": "送信日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "塾長が体験後の案内を送信した日時。未送信の間は空欄"
+          },
+          {
+            "name": "送信済みフラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "体験後の案内を送信済みかどうか。送信記録がない間は未送信として未対応一覧に残す"
+          },
+          {
+            "name": "送信者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "案内を送信した塾長を指すID。参照先: 利用者プロフィール"
+          },
+          {
+            "name": "案内内容",
+            "type": "text",
+            "required": false,
+            "description": "送信した案内の本文"
+          },
+          {
+            "name": "状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "体験後の案内の状態。選択肢は体験後案内送付済み、未送信（未対応一覧に残す）"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "レコードを作成した利用者を指すID。参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "未対応項目",
+        "purpose": "週末や夜に塾長が一覧で確認する保護者連絡・振替・体験後案内・月謝確認の未対応項目を1件ずつ表し、今日対応するか次回へ持ち越すかの判断を記録する",
+        "columns": [
+          {
+            "name": "未対応項目ID",
+            "type": "uuid",
+            "required": true,
+            "description": "未対応項目を一意に識別するID"
+          },
+          {
+            "name": "項目種別",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者連絡・振替・体験後案内・月謝確認のいずれかを表す区分"
+          },
+          {
+            "name": "対象の参照ID",
+            "type": "uuid",
+            "required": true,
+            "description": "未対応となっている対象の記録のID 参照先: 振替授業の依頼"
+          },
+          {
+            "name": "対象生徒ID",
+            "type": "uuid",
+            "required": false,
+            "description": "未対応項目に関係する在籍生徒または体験の生徒のID 参照先: 生徒"
+          },
+          {
+            "name": "対象保護者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "未対応項目で連絡する保護者のID 参照先: 保護者"
+          },
+          {
+            "name": "未対応の内容",
+            "type": "text",
+            "required": true,
+            "description": "塾長が一覧で内容を判断できるよう、未対応の作業内容を短く記した文"
+          },
+          {
+            "name": "未対応の発生日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "未対応項目が未対応一覧に並んだ日時"
+          },
+          {
+            "name": "今日の対応選択",
+            "type": "boolean",
+            "required": true,
+            "description": "塾長が今日対応する項目として選んだかどうかを表す真偽値 初期値は未選択"
+          },
+          {
+            "name": "次回へ持ち越し",
+            "type": "boolean",
+            "required": true,
+            "description": "今日対応しないと選ばれ次回対応へ持ち越したかどうかを表す真偽値"
+          },
+          {
+            "name": "対応状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "未対応・今日対応中・次回へ持ち越し・対応済みのいずれかを表す状態 別テーブルの状態とは独立"
+          },
+          {
+            "name": "対応完了日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "未対応項目の対応が完了した日時"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          }
+        ]
+      },
+      {
+        "tableName": "月謝入金",
+        "purpose": "生徒ごとの月謝の入金記録を保持し、月初の入金状況の確認で入金済み・未入金の判定に使う",
+        "columns": [
+          {
+            "name": "月謝入金ID",
+            "type": "uuid",
+            "required": true,
+            "description": "月謝入金の記録を一意に識別するID"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "入金した生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "対象年月",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "入金の対象となる月（例 2025-04）"
+          },
+          {
+            "name": "入金額",
+            "type": "integer",
+            "required": true,
+            "description": "入金された月謝の金額（円）"
+          },
+          {
+            "name": "入金日",
+            "type": "timestamp",
+            "required": false,
+            "description": "月謝が入金された日時"
+          },
+          {
+            "name": "入金確認済みフラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "塾長が入金を確認したかどうか"
+          },
+          {
+            "name": "入金確認日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "塾長が入金を確認した日時"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "入金に関する補足メモ"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この入金記録を作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この入金記録を最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この入金記録を作成した利用者のID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "体験授業の予定",
+        "purpose": "体験授業の予定日時と状態を管理し、前日の案内送信対象の判定や送信後の状態管理に使う",
+        "columns": [
+          {
+            "name": "体験授業の予定ID",
+            "type": "uuid",
+            "required": true,
+            "description": "体験授業の予定を一意に識別するID"
+          },
+          {
+            "name": "体験授業の生徒・保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この予定の対象となる体験に来た親子の参照ID 参照先: 体験授業の生徒・保護者"
+          },
+          {
+            "name": "体験授業の予定日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "体験授業を実施する予定の日時"
+          },
+          {
+            "name": "体験案内送信対象日",
+            "type": "timestamp",
+            "required": false,
+            "description": "体験授業の予定日の前日を計算して保持する 前日が今日なら体験案内の送信対象とする"
+          },
+          {
+            "name": "体験後フォロー状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "体験予定 体験案内送信済み 体験後フォロー中 体験後案内送信済み のいずれかで状態を管理する"
+          },
+          {
+            "name": "予定確定フラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "体験授業の予定日が確定しているかどうか"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この予定レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この予定レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この予定レコードを作成した利用者 参照先: 利用者プロフィール"
+          },
+          {
+            "name": "体験後の案内ID",
+            "type": "uuid",
+            "required": false,
+            "description": "体験後の案内を指す。参照先: 体験後の案内"
+          }
+        ]
+      },
+      {
+        "tableName": "体験案内の送信",
+        "purpose": "体験授業の前日案内・体験後のお礼と入塾案内の送信対象と送付状況を記録する",
+        "columns": [
+          {
+            "name": "体験案内送信ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この体験案内の送信の一意な識別子"
+          },
+          {
+            "name": "体験授業の生徒・保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "案内を届ける体験に来た親子を指す 参照先: 体験授業の生徒・保護者"
+          },
+          {
+            "name": "体験授業の予定ID",
+            "type": "uuid",
+            "required": false,
+            "description": "案内の対象となる体験授業の予定 参照先: 体験授業の予定"
+          },
+          {
+            "name": "案内の種類",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "前日案内またはお礼・入塾案内を区別する 選択肢: 前日案内 お礼・入塾案内"
+          },
+          {
+            "name": "送信対象日",
+            "type": "timestamp",
+            "required": false,
+            "description": "体験授業の予定日の前日など、送信対象となった日時"
+          },
+          {
+            "name": "送信日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "案内を実際に送信した日時。未送信の間は空欄"
+          },
+          {
+            "name": "送付状況",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "案内の送付状況 選択肢: 未送付 送付済 送付失敗"
+          },
+          {
+            "name": "送信担当者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "案内を送った人（送信処理または塾長） 参照先: 利用者プロフィール"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この送信レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この送信レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この送信レコードを作成した人 参照先: 利用者プロフィール"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "systemId": "itg-3",
+    "systemName": "月謝管理・事務確認システム",
+    "screens": [
+      {
+        "id": "scr-1798004686139-zl11",
+        "name": "未対応一覧画面",
+        "purpose": "週末や夜に、保護者連絡・振替、体験後の案内、月謝入金の未対応項目を一覧で確認し、今日対応する項目を選んで処理し、選ばなかった項目を次回へ持ち越す。体験後案内の送信と月謝入金の確認もこの画面で行う。",
+        "items": [
+          "未対応項目一覧（保護者連絡・振替、体験後の案内、月謝入金の区分表示）",
+          "区分絞り込みボタン（すべて・保護者連絡・振替・体験後の案内・月謝入金）",
+          "今日対応する項目の選択チェックボックス",
+          "選択した項目を今日の対応へ進むボタン",
+          "選ばなかった項目を次回へ持ち越すボタン",
+          "持ち越し項目一覧表示",
+          "体験後案内の送信ボタン（未送信の親子のみ表示）",
+          "体験後案内の送信済み表示",
+          "月謝入金の確認切り替えボタン（月謝未入金／月謝入金確認済み）",
+          "生徒別入金一覧（入金済み・未入金の区分表示）",
+          "対象月の選択欄（月謝入金の確認対象となる月を選ぶ）",
+          "入金記録が1件もない場合に、入金の判定ができない旨を表示する案内メッセージ"
+        ]
+      }
+    ],
+    "tableDefinitions": [
+      {
+        "tableName": "利用者プロフィール",
+        "purpose": "ログインして使う利用者（塾長・アルバイト講師・保護者など）の基本情報と役割を管理する",
+        "columns": [
+          {
+            "name": "利用者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "利用者を一意に識別するID"
+          },
+          {
+            "name": "氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "利用者の氏名"
+          },
+          {
+            "name": "役割",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "役割の名前のうちログインして使う役割（塾長（経営者本人）/アルバイト講師（大学生）/保護者/体験授業の生徒・保護者/在籍生徒（小学生・中学生））から選ぶ"
+          },
+          {
+            "name": "メールアドレス",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "連絡とログインに使うメールアドレス"
+          },
+          {
+            "name": "電話番号",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "緊急連絡や電話連絡に使う電話番号"
+          },
+          {
+            "name": "利用環境メモ",
+            "type": "text",
+            "required": false,
+            "description": "文字入力が難しい・手がふさがる・画面を長く見られないなどの利用上の制約を記録する"
+          },
+          {
+            "name": "有効フラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "利用者が現在利用可能かどうかを示す"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "レコードを作成した利用者の名前"
+          }
+        ]
+      },
+      {
+        "tableName": "保護者",
+        "purpose": "保護者の連絡先と、振替・欠席連絡の受付経路を管理する",
+        "columns": [
+          {
+            "name": "保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "保護者を一意に識別するID"
+          },
+          {
+            "name": "氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者の氏名"
+          },
+          {
+            "name": "連絡先電話番号",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "電話で連絡する際の番号"
+          },
+          {
+            "name": "LINE連絡先識別子",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "LINEで連絡する際の識別子"
+          },
+          {
+            "name": "主な連絡経路",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者が普段連絡してくる経路（LINE・電話・メモのいずれか）"
+          },
+          {
+            "name": "利用者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この保護者がログインして使う場合の利用者を指すID 参照先: 利用者プロフィール"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "連絡時の注意事項などの自由記述"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この保護者レコードが作成された日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この保護者レコードが最後に更新された日時"
+          },
+          {
+            "name": "作成者",
+            "type": "uuid",
+            "required": false,
+            "description": "このレコードを作成した利用者のID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "生徒",
+        "purpose": "在籍生徒（小学生・中学生）1人を1行で表し、保護者との紐付け、欠席・振替の対象、月謝入金の対象となる生徒の基本情報を管理する",
+        "columns": [
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "生徒を一意に識別する主キー"
+          },
+          {
+            "name": "生徒氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "生徒の氏名"
+          },
+          {
+            "name": "学年",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "生徒の学年（例: 小学3年, 中学1年）"
+          },
+          {
+            "name": "在籍区分",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "在籍生徒か体験授業の生徒かを示す区分"
+          },
+          {
+            "name": "保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "連絡の相手となる保護者を指す参照先: 保護者"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": false,
+            "description": "主に担当するアルバイト講師を指す参照先: 利用者プロフィール"
+          },
+          {
+            "name": "入塾日",
+            "type": "timestamp",
+            "required": false,
+            "description": "生徒が入塾した日時"
+          },
+          {
+            "name": "退塾日",
+            "type": "timestamp",
+            "required": false,
+            "description": "生徒が退塾した日時"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "生徒に関する補足情報"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この行を作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この行を最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この行を作成した人を指す参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "月謝入金",
+        "purpose": "生徒ごとの月謝の入金記録を保持し、月初の入金状況の確認で入金済み・未入金の判定に使う",
+        "columns": [
+          {
+            "name": "月謝入金ID",
+            "type": "uuid",
+            "required": true,
+            "description": "月謝入金の記録を一意に識別するID"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "入金した生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "対象年月",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "入金の対象となる月（例 2025-04）"
+          },
+          {
+            "name": "入金額",
+            "type": "integer",
+            "required": true,
+            "description": "入金された月謝の金額（円）"
+          },
+          {
+            "name": "入金日",
+            "type": "timestamp",
+            "required": false,
+            "description": "月謝が入金された日時"
+          },
+          {
+            "name": "入金確認済みフラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "塾長が入金を確認したかどうか"
+          },
+          {
+            "name": "入金確認日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "塾長が入金を確認した日時"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "入金に関する補足メモ"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この入金記録を作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この入金記録を最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この入金記録を作成した利用者のID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "未対応項目",
+        "purpose": "週末や夜に塾長が一覧で確認する保護者連絡・振替・体験後案内・月謝確認の未対応項目を1件ずつ表し、今日対応するか次回へ持ち越すかの判断を記録する",
+        "columns": [
+          {
+            "name": "未対応項目ID",
+            "type": "uuid",
+            "required": true,
+            "description": "未対応項目を一意に識別するID"
+          },
+          {
+            "name": "項目種別",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者連絡・振替・体験後案内・月謝確認のいずれかを表す区分"
+          },
+          {
+            "name": "対象の参照ID",
+            "type": "uuid",
+            "required": true,
+            "description": "未対応となっている対象の記録のID 参照先: 振替授業の依頼"
+          },
+          {
+            "name": "対象生徒ID",
+            "type": "uuid",
+            "required": false,
+            "description": "未対応項目に関係する在籍生徒または体験の生徒のID 参照先: 生徒"
+          },
+          {
+            "name": "対象保護者ID",
+            "type": "uuid",
+            "required": false,
+            "description": "未対応項目で連絡する保護者のID 参照先: 保護者"
+          },
+          {
+            "name": "未対応の内容",
+            "type": "text",
+            "required": true,
+            "description": "塾長が一覧で内容を判断できるよう、未対応の作業内容を短く記した文"
+          },
+          {
+            "name": "未対応の発生日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "未対応項目が未対応一覧に並んだ日時"
+          },
+          {
+            "name": "今日の対応選択",
+            "type": "boolean",
+            "required": true,
+            "description": "塾長が今日対応する項目として選んだかどうかを表す真偽値 初期値は未選択"
+          },
+          {
+            "name": "次回へ持ち越し",
+            "type": "boolean",
+            "required": true,
+            "description": "今日対応しないと選ばれ次回対応へ持ち越したかどうかを表す真偽値"
+          },
+          {
+            "name": "対応状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "未対応・今日対応中・次回へ持ち越し・対応済みのいずれかを表す状態 別テーブルの状態とは独立"
+          },
+          {
+            "name": "対応完了日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "未対応項目の対応が完了した日時"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "systemId": "itg-4",
+    "systemName": "講師・保護者向け授業記録共有システム",
+    "screens": [
+      {
+        "id": "scr-1798004852097",
+        "name": "授業前の確認画面",
+        "purpose": "担当講師が授業直前に、担当生徒ごとの前回の授業の様子と保護者への伝達内容を一覧で確認し、当日朝の欠席・振替変動を確認したうえで、今日の声かけ・注意点を押して選ぶ操作と短い一言で書き留める。担当外の生徒の情報は表示しない。",
+        "items": [
+          "担当授業予定一覧",
+          "生徒別の前回の様子一覧",
+          "前回の様子の表示欄",
+          "保護者への伝達内容の表示欄",
+          "当日朝の欠席・振替変動欄",
+          "変動ありの表示と授業の流れ組み直しの目安",
+          "今日の声かけ・注意点の選択ボタン",
+          "授業前の声かけメモ入力欄",
+          "保存ボタン",
+          "確認済みチェックボタン"
+        ]
+      },
+      {
+        "id": "scr-1798004863422",
+        "name": "授業後ひとこと送信画面",
+        "purpose": "講師が担当生徒ごとの授業後の様子をひとことで入力し、内容を確認したうえで保護者へ送信する。その日の終わりに自動送信される処理の状態と、生徒別の送信済み・未送信を一覧で確認する。",
+        "items": [
+          "担当生徒名の一覧",
+          "定型文の選択ボタン（押して選び、必要なときだけ直す）",
+          "ひとこと入力欄（選択した定型文の修正用）",
+          "内容確認エリア（送信前の表示）",
+          "確認済みにするボタン",
+          "当日終了時の自動送信の状態表示",
+          "ひとこと送信記録の一覧（生徒名・送信済み／未送信の表示）",
+          "未送信のまま残った項目への注意表示"
+        ]
+      }
+    ],
+    "tableDefinitions": [
+      {
+        "tableName": "講師",
+        "purpose": "アルバイト講師（大学生）1人を表し、担当可能な振替授業の空き枠と担当生徒の情報を保護者連絡・振替調整に用いる",
+        "columns": [
+          {
+            "name": "講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "講師を一意に識別するID 参照先: 利用者プロフィール"
+          },
+          {
+            "name": "氏名",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "講師の氏名"
+          },
+          {
+            "name": "連絡先",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "講師へ振替授業の日時や内容を通知する連絡先"
+          },
+          {
+            "name": "担当可能教科",
+            "type": "varchar(100)",
+            "required": false,
+            "description": "担当できる教科の名称"
+          },
+          {
+            "name": "在籍状況",
+            "type": "boolean",
+            "required": true,
+            "description": "現在アルバイト講師として在籍しているかどうか"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者",
+            "type": "uuid",
+            "required": true,
+            "description": "レコードを作成した人のID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "前回の様子・保護者への伝達内容",
+        "purpose": "在籍生徒ごとに、前回授業の様子と保護者へ伝えた内容を記録し、授業当日の朝に講師が確認できるようにする",
+        "columns": [
+          {
+            "name": "前回の様子・伝達ID",
+            "type": "uuid",
+            "required": true,
+            "description": "このレコードを一意に識別するID"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "対象の在籍生徒を指す。参照先: 生徒"
+          },
+          {
+            "name": "授業日",
+            "type": "timestamp",
+            "required": true,
+            "description": "前回授業を行った日時"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": false,
+            "description": "前回授業を担当した講師を指す。参照先: 講師"
+          },
+          {
+            "name": "授業の様子",
+            "type": "text",
+            "required": true,
+            "description": "前回授業の理解度や取り組みの様子を講師が記録する本文"
+          },
+          {
+            "name": "保護者への伝達内容",
+            "type": "text",
+            "required": false,
+            "description": "保護者へ伝えた、または伝える予定の内容"
+          },
+          {
+            "name": "保護者への伝達日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "保護者へ内容を伝えた日時。未伝達なら空欄"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "レコードを作成した人を指す。参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "担当生徒の欠席・振替変動",
+        "purpose": "授業当日の朝にアルバイト講師が担当生徒の欠席・振替変動を確認できるよう、担当生徒ごとの当日の欠席・振替の変動を記録する",
+        "columns": [
+          {
+            "name": "変動ID",
+            "type": "uuid",
+            "required": true,
+            "description": "担当生徒の欠席・振替変動を一意に識別するID"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "変動が発生した在籍生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "変動のある授業を担当する講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "対象日",
+            "type": "timestamp",
+            "required": true,
+            "description": "欠席または振替の変動が発生する授業の日付"
+          },
+          {
+            "name": "変動の種類",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "欠席または振替のいずれかを表す区分"
+          },
+          {
+            "name": "元の授業日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "変動前に予定されていた授業の日時"
+          },
+          {
+            "name": "振替後の授業日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "振替が確定した場合の授業の日時 参照先: 振替授業"
+          },
+          {
+            "name": "変動の内容メモ",
+            "type": "text",
+            "required": false,
+            "description": "欠席理由や振替の経緯など、講師が授業前に把握しておく補足内容"
+          },
+          {
+            "name": "確認済みフラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "講師が当日の朝に変動を確認したかを示すフラグ"
+          },
+          {
+            "name": "確認日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "講師が変動を確認した日時"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この変動の記録が作成された日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この変動の記録が最後に更新された日時"
+          }
+        ]
+      },
+      {
+        "tableName": "授業予定",
+        "purpose": "講師が担当する授業の予定を1件ずつ管理し、担当生徒の前回の様子確認や授業後ひとことの紐付け、振替授業の反映先として使う",
+        "columns": [
+          {
+            "name": "授業予定ID",
+            "type": "uuid",
+            "required": true,
+            "description": "授業予定を一意に識別するID"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この授業を担当する講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この授業を受ける生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "授業開始日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "授業の開始日時"
+          },
+          {
+            "name": "授業終了日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "授業の終了日時"
+          },
+          {
+            "name": "授業区分",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "通常授業・振替授業・体験授業のいずれかを表す区分"
+          },
+          {
+            "name": "振替授業ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この予定が振替授業として反映された場合の対応ID 参照先: 振替授業"
+          },
+          {
+            "name": "予定反映状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "担当講師の予定への反映状態 未反映・反映済みのいずれか"
+          },
+          {
+            "name": "講師確認日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "講師が前日までに授業予定の内容を確認した日時 未確認の間は空欄"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この授業予定を登録した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この授業予定を最後に更新した日時"
+          }
+        ]
+      },
+      {
+        "tableName": "授業後ひとこと",
+        "purpose": "授業後に講師が担当生徒の子どものひとことを記録し、講師確認を経て保護者へLINE送信するまでの状態を管理する",
+        "columns": [
+          {
+            "name": "授業後ひとことID",
+            "type": "uuid",
+            "required": true,
+            "description": "授業後ひとこと1件を一意に識別するID"
+          },
+          {
+            "name": "授業予定ID",
+            "type": "uuid",
+            "required": true,
+            "description": "このひとことが紐づく授業予定を指すID 参照先: 授業予定"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "ひとことの対象となる担当生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "ひとことを記録した担当講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "ひとこと内容",
+            "type": "text",
+            "required": true,
+            "description": "授業後の子どもの様子をまとめた保護者へ届けるひとこと本文"
+          },
+          {
+            "name": "講師確認状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "講師が内容を確認したかを示す 選択肢: 未確認 確認済み"
+          },
+          {
+            "name": "講師確認日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "講師がひとことを確認済みにした日時"
+          },
+          {
+            "name": "送信状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "保護者へのLINE送信の状態 選択肢: 未送信 送信済み 送信不可"
+          },
+          {
+            "name": "送信日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "保護者へのLINE送信が完了した日時"
+          },
+          {
+            "name": "送信不可理由",
+            "type": "text",
+            "required": false,
+            "description": "送信できなかった場合の理由を塾長が確認できるよう記録する"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードを最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "ひとことを入力した人を指すID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "ひとこと送信記録",
+        "purpose": "授業後に講師が記録した子どものひとことを担当生徒の保護者へLINE送信し、送信状況を塾長が確認できるようにする",
+        "columns": [
+          {
+            "name": "ひとこと送信記録ID",
+            "type": "uuid",
+            "required": true,
+            "description": "このひとこと送信記録の一意なID"
+          },
+          {
+            "name": "授業後ひとことID",
+            "type": "uuid",
+            "required": true,
+            "description": "送信対象の授業後ひとこと。参照先: 授業後ひとこと"
+          },
+          {
+            "name": "送信先保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "ひとこと送信先の保護者。参照先: 保護者"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "このレコードを作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "このレコードを最後に更新した日時"
+          }
+        ]
+      },
+      {
+        "tableName": "授業前の声かけメモ",
+        "purpose": "アルバイト講師が授業直前に担当生徒の前回の様子と保護者への伝達内容を確認した上で、今日の声かけや注意点を一言書き留めて担当生徒と紐付けて保存するための記録",
+        "columns": [
+          {
+            "name": "授業前の声かけメモID",
+            "type": "uuid",
+            "required": true,
+            "description": "授業前の声かけメモを一意に識別するID"
+          },
+          {
+            "name": "担当生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この声かけメモが紐付く担当生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "声かけメモを書き留めた担当講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "対象授業予定ID",
+            "type": "uuid",
+            "required": true,
+            "description": "声かけメモの対象となる授業予定を指すID 参照先: 授業予定"
+          },
+          {
+            "name": "前回の様子確認済み",
+            "type": "boolean",
+            "required": true,
+            "description": "授業直前に担当生徒の前回の様子と保護者への伝達内容を確認し終えたかどうか"
+          },
+          {
+            "name": "今日の声かけ・注意点",
+            "type": "text",
+            "required": true,
+            "description": "授業当日に行う声かけや注意点を書き留めた一言 空の場合は保存しない"
+          },
+          {
+            "name": "記録日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "声かけメモを書き留めて保存した日時"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "このレコードが作成された日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "このレコードが最後に更新された日時"
+          },
+          {
+            "name": "作成者",
+            "type": "uuid",
+            "required": true,
+            "description": "声かけメモを作成した利用者を指すID 参照先: 利用者プロフィール"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "systemId": "itg-1",
+    "systemName": "保護者連絡・振替調整システム",
+    "screens": [
+      {
+        "id": "scr-1798004063096",
+        "name": "欠席・振替希望一覧画面",
+        "purpose": "保護者から届いた欠席・振替希望をLINE・電話・メモの経路によらず1か所の一覧に集約して表示し、講師の空き枠を希望の横に並べ、振替候補照合処理の実行、候補の提示、塾長による候補選択と振替授業の確定登録、振替確定通知の状態確認と再送、担当講師の予定への反映確認までを行う。",
+        "items": [
+          "欠席・振替希望一覧テーブル",
+          "希望の状態表示（受付済み・一覧に集約済み・振替調整中・振替確定済み・対応保留）",
+          "希望の経路表示（LINE・電話・メモ）",
+          "生徒名・欠席日・希望振替日時の表示欄",
+          "講師の空き枠表示欄（希望日時の横に並べて表示）",
+          "振替候補照合実行ボタン",
+          "振替候補一覧（候補日時・担当講師）",
+          "候補選択ボタン（塾長が候補を選ぶ）",
+          "振替授業確定ボタン（振替授業登録を実行）",
+          "対応保留ボタン（空きがない場合）",
+          "担当講師の予定反映状態表示（反映済み・未反映）",
+          "保護者への振替確定通知状態表示（通知済み・未通知）"
+        ]
+      },
+      {
+        "id": "scr-1798004074667",
+        "name": "講師の予定・振替確認画面",
+        "purpose": "アルバイト講師（大学生）が自分の担当授業の予定を確認し、振替授業の反映結果・前日の振替授業一覧への確認状況・担当生徒の欠席・振替変動を把握し、必要な確認や再通知を行う。振替確定時の予定への自動反映結果と、スマートフォンへの通知送信状況を表示し、前日の振替授業一覧の自動通知に対する講師ごとの確認済み・未確認を一覧で示し、未確認の講師への再通知操作を提供する。授業当日の朝は担当生徒の欠席・振替変動を確認し、前回の様子・保護者への伝達内容を参照できるようにする。",
+        "items": [
+          "担当講師の予定一覧（日付・時間・担当生徒）",
+          "振替授業の反映結果表示（予定へ反映済み／未反映）",
+          "スマートフォン通知の送信状況表示",
+          "前日の振替授業一覧（翌日分）",
+          "講師ごとの確認済み・未確認一覧",
+          "未確認の講師への再通知ボタン",
+          "担当生徒の欠席・振替変動一覧（当日分）",
+          "前回の様子・保護者への伝達内容を開くリンク",
+          "確認済みにするボタン"
+        ]
+      },
+      {
+        "id": "scr-1798004085963",
+        "name": "未対応一覧画面",
+        "purpose": "週末や夜に、保護者連絡・振替、体験後の案内、月謝入金の未対応項目を一覧で確認し、今日対応する項目を選んで処理し、選ばなかった項目を次回へ持ち越す。体験後案内の送信と月謝入金の確認もこの画面で行う。",
+        "items": [
+          "未対応項目一覧（保護者連絡・振替、体験後の案内、月謝入金の区分表示）",
+          "区分絞り込みボタン（すべて・保護者連絡・振替・体験後の案内・月謝入金）",
+          "今日対応する項目の選択チェックボックス",
+          "選択した項目を今日の対応へ進むボタン",
+          "選ばなかった項目を次回へ持ち越すボタン",
+          "持ち越し項目一覧表示",
+          "体験後案内の送信ボタン（未送信の親子のみ表示）",
+          "体験後案内の送信済み表示",
+          "月謝入金の確認切り替えボタン（月謝未入金／月謝入金確認済み）",
+          "生徒別入金一覧（入金済み・未入金の区分表示）"
+        ]
+      }
+    ],
+    "tableDefinitions": [
+      {
+        "tableName": "振替授業の依頼",
+        "purpose": "保護者からの欠席・振替希望を受け付けて振替授業を確定するまでの1件の依頼を記録する",
+        "columns": [
+          {
+            "name": "振替依頼ID",
+            "type": "uuid",
+            "required": true,
+            "description": "振替授業の依頼を一意に識別するID"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "欠席・振替の対象となる在籍生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "依頼した保護者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "欠席・振替の希望を伝えた保護者を指すID 参照先: 保護者"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": false,
+            "description": "振替授業を担当する講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "希望振替日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "保護者が希望する振替授業の日時"
+          },
+          {
+            "name": "連絡経路",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "欠席・振替の希望を受け付けた経路 LINE・電話・メモのいずれか"
+          },
+          {
+            "name": "状態",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "振替授業の依頼の現在の状態 受付済み・一覧に集約済み・振替調整中・振替確定済み・対応保留のいずれか"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "振替調整に関する補足メモ"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この依頼を登録した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この依頼を最後に更新した日時"
+          }
+        ]
+      },
+      {
+        "tableName": "空き枠",
+        "purpose": "講師ごとの空いている日時枠を管理し、振替候補の照合と振替授業の確定可否判定に使う",
+        "columns": [
+          {
+            "name": "空き枠ID",
+            "type": "uuid",
+            "required": true,
+            "description": "空き枠を一意に識別するID"
+          },
+          {
+            "name": "講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この空き枠を持つ講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "開始日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "空き枠の開始日時"
+          },
+          {
+            "name": "終了日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "空き枠の終了日時"
+          },
+          {
+            "name": "利用可否",
+            "type": "boolean",
+            "required": true,
+            "description": "この空き枠が振替授業に割り当て可能かどうか"
+          },
+          {
+            "name": "振替授業ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この空き枠に割り当てられた振替授業を指すID 参照先: 振替授業の依頼"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "空き枠を登録した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "空き枠を最後に更新した日時"
+          },
+          {
+            "name": "作成者",
+            "type": "uuid",
+            "required": true,
+            "description": "空き枠を登録した人を指すID 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "振替候補",
+        "purpose": "欠席・振替希望に対して講師の空き枠と照らして組んだ振替候補日時を管理し、当日中に振替日時を確定できるか判定する",
+        "columns": [
+          {
+            "name": "振替候補ID",
+            "type": "uuid",
+            "required": true,
+            "description": "振替候補を一意に識別するID"
+          },
+          {
+            "name": "振替授業の依頼ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この振替候補が対応する欠席・振替の希望 参照先: 振替授業の依頼"
+          },
+          {
+            "name": "講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "候補の担当講師 参照先: 講師"
+          },
+          {
+            "name": "空き枠ID",
+            "type": "uuid",
+            "required": true,
+            "description": "照合に使った講師の空き枠 参照先: 空き枠"
+          },
+          {
+            "name": "候補日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "振替候補の授業日時"
+          },
+          {
+            "name": "確定可否",
+            "type": "boolean",
+            "required": true,
+            "description": "当日中に振替日時として確定できるかの判定結果（候補に空きがあれば true）"
+          },
+          {
+            "name": "選択済み",
+            "type": "boolean",
+            "required": true,
+            "description": "塾長が振替日時として選んだ候補かどうか"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "振替候補を組んだ日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "振替候補を最後に更新した日時"
+          },
+          {
+            "name": "作成者ID",
+            "type": "uuid",
+            "required": true,
+            "description": "振替候補を組んだ人 参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "振替授業",
+        "purpose": "保護者からの欠席・振替希望を受けて確定した振替授業の日時と担当講師を記録し、講師の予定反映と保護者・講師への通知状況を管理する",
+        "columns": [
+          {
+            "name": "振替授業ID",
+            "type": "uuid",
+            "required": true,
+            "description": "振替授業を一意に識別するID"
+          },
+          {
+            "name": "振替授業の依頼ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この振替授業のもとになった欠席・振替の希望を指すID 参照先: 振替授業の依頼"
+          },
+          {
+            "name": "生徒ID",
+            "type": "uuid",
+            "required": true,
+            "description": "振替を受ける生徒を指すID 参照先: 生徒"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "振替授業を担当する講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "振替授業の日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "確定した振替授業の開始日時 未確定のときは空"
+          },
+          {
+            "name": "欠席日",
+            "type": "timestamp",
+            "required": true,
+            "description": "振替の対象となる欠席した授業の日時"
+          },
+          {
+            "name": "講師の予定反映済みフラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "振替授業が担当講師の予定に反映済みかどうか"
+          },
+          {
+            "name": "保護者への通知日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "振替授業の日時を保護者へ通知した日時 未通知のときは空"
+          },
+          {
+            "name": "講師への通知日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "振替授業の内容を担当講師へ通知した日時 未通知のときは空"
+          },
+          {
+            "name": "講師の確認済みフラグ",
+            "type": "boolean",
+            "required": true,
+            "description": "担当講師が振替授業を前日までに確認したかどうか"
+          },
+          {
+            "name": "備考",
+            "type": "text",
+            "required": false,
+            "description": "振替授業に関する補足メモ"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この振替授業の記録を作成した日時"
+          }
+        ]
+      },
+      {
+        "tableName": "講師の予定",
+        "purpose": "講師の予定（空き枠・振替授業の反映先）を管理する。振替授業を担当講師の予定に反映し、反映済みか確認するために使う",
+        "columns": [
+          {
+            "name": "講師の予定ID",
+            "type": "uuid",
+            "required": true,
+            "description": "講師の予定を一意に識別するID"
+          },
+          {
+            "name": "講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "予定の持ち主となる講師。参照先: 講師"
+          },
+          {
+            "name": "予定開始日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "予定の開始日時"
+          },
+          {
+            "name": "予定終了日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "予定の終了日時"
+          },
+          {
+            "name": "予定の種別",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "空き枠・通常授業・振替授業などの予定の区分"
+          },
+          {
+            "name": "振替授業ID",
+            "type": "uuid",
+            "required": false,
+            "description": "この予定が振替授業として反映された場合の対応する振替授業。参照先: 振替授業"
+          },
+          {
+            "name": "講師の確認日時",
+            "type": "timestamp",
+            "required": false,
+            "description": "講師が振替授業を確認した日時"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードの作成日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "レコードの最終更新日時"
+          },
+          {
+            "name": "作成者",
+            "type": "uuid",
+            "required": true,
+            "description": "レコードを作成した利用者。参照先: 利用者プロフィール"
+          }
+        ]
+      },
+      {
+        "tableName": "前日の振替授業一覧",
+        "purpose": "前日の振替授業を講師へ通知し、講師の確認状況を塾長が一覧で確認できるようにする",
+        "columns": [
+          {
+            "name": "前日の振替授業一覧ID",
+            "type": "uuid",
+            "required": true,
+            "description": "この一覧の行を一意に識別するID"
+          },
+          {
+            "name": "振替授業ID",
+            "type": "uuid",
+            "required": true,
+            "description": "対象の振替授業を指すID 参照先: 振替授業"
+          },
+          {
+            "name": "担当講師ID",
+            "type": "uuid",
+            "required": true,
+            "description": "前日の振替授業を担当する講師を指すID 参照先: 講師"
+          },
+          {
+            "name": "作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この行を作成した日時"
+          },
+          {
+            "name": "更新日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "この行を最後に更新した日時"
+          },
+          {
+            "name": "作成者",
+            "type": "varchar(100)",
+            "required": true,
+            "description": "この行を作成した利用者の名前 役割の名前から選ぶ"
+          },
+          {
+            "name": "対象日",
+            "type": "timestamp",
+            "required": true,
+            "description": "前日一覧が対象とする振替授業の実施日（日付）"
+          },
+          {
+            "name": "一覧作成日時",
+            "type": "timestamp",
+            "required": true,
+            "description": "前日の振替授業一覧を作成して講師へ自動通知した日時"
+          },
+          {
+            "name": "講師の予定ID",
+            "type": "uuid",
+            "required": false,
+            "description": "講師の予定を指す。参照先: 講師の予定"
+          }
+        ]
+      }
+    ]
+  }
+]
